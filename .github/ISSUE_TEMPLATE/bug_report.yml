@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a problem with GitKite. English and Chinese are welcome.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Use a sample repository and redact private code, repository URLs, credentials, and personal information.
+        可以用中文提交。问题会公开显示，请使用示例仓库，隐去私人代码、仓库地址、凭据和个人信息。
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      description: Include the starting Git state and the GitKite commands you used.
+      placeholder: |
+        1. On a new branch, edit two lines in the same file.
+        2. Open the Commit sidebar and select one line.
+        3. Choose Preview.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results / 预期与实际结果
+      description: Include the exact error message if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment / 运行环境
+      description: Include the operating system, GitKite version, VS Code version, and output of git --version. Mention any SSH, WSL, or container setup.
+    validations:
+      required: true

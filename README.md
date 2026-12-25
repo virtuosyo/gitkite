@@ -1,12 +1,31 @@
-# GitKite
+<p align="center">
+  <img src="media/gitkite.png" width="80" height="80" alt="">
+</p>
 
-Review Git history in the bottom panel and prepare commits in the sidebar. GitKite lets you compare branches, trace a line of code back to its author, and split changes in one file across several commits. Diffs and three-way merges open in VS Code’s native editors.
+<h1 align="center">GitKite</h1>
 
-**Prefer the guide in Chinese?** Run **GitKite: Open User Guide** from the Command Palette. The guide opens in Simplified Chinese when VS Code uses a Chinese display language and in English otherwise.
+<p align="center">
+  Explore Git history, compare branches, and commit individual lines in VS Code.
+</p>
+
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=GitKite.gitkite"><strong>Install for VS Code</strong></a> ·
+  <a href="https://github.com/virtuosyo/gitkite/blob/main/docs/README.zh-CN.md">简体中文</a> ·
+  <a href="https://github.com/virtuosyo/gitkite/blob/main/CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/virtuosyo/gitkite/issues">Report an issue</a>
+</p>
+
+![GitKite showing three selected files in the Commit sidebar, a branching commit graph, and the files in the selected commit.](docs/images/gitkite.png)
+
+Keep a bug fix separate from a refactor, even when they touch the same file. Review the history in **Git Log**, pick the lines for the fix in **Commit**, then check the diff before committing. Full diffs and three-way merges open in VS Code’s native editors.
+
+[Commit by line](#prepare-a-commit) · [Trace a change](#trace-a-file-or-a-line) · [Compare branches](#compare-without-switching-branches) · [Undo a commit](#undo-revert-or-rewrite-commits) · [Shortcuts](#keyboard-shortcuts)
 
 ## Get started
 
-Open a trusted Git repository in VS Code. In the Command Palette, type **GitKite** and choose one of these commands.
+1. Install [GitKite from the Marketplace](https://marketplace.visualstudio.com/items?itemName=GitKite.gitkite) or search for `@id:gitkite.gitkite` in the Extensions view.
+2. Open a trusted Git repository in desktop VS Code 1.96 or later.
+3. Open the Command Palette with **Ctrl+Shift+P** (**Cmd+Shift+P** on macOS). Type **GitKite** and pick a command.
 
 | Command | What you can do |
 | --- | --- |
@@ -14,9 +33,9 @@ Open a trusted Git repository in VS Code. In the Command Palette, type **GitKite
 | **Open Commit Panel** | Organize changes by task, select individual lines, and preview a commit. |
 | **Switch Repository** | Inspect the status of each repository in your workspace and choose one to work in. |
 
-GitKite requires desktop VS Code 1.96 or later. Git 2.38 or later is recommended and is required for the history editing tools. Enable the built-in Git extension for three-way merges. To install a local build, open **Extensions → … → Install from VSIX…** and select `gitkite.vsix`.
+Git 2.38 or later is recommended and is required for the history editing tools. Enable the built-in Git extension for three-way merges.
 
-To switch languages, run **Configure Display Language** and restart VS Code when prompted. Branch names, commit messages, and custom changelist names stay as written.
+**GitKite: Open User Guide** follows your VS Code display language, as do the panels and commands. Chinese locales use Simplified Chinese. Other locales use English. To switch, run **Configure Display Language** and restart VS Code when prompted. Branch names, commit messages, and custom changelist names stay as written.
 
 ## Prepare a commit
 
@@ -186,7 +205,9 @@ Choose **Branch View Options → Branch Icon…** in Git Log to change the local
 
 ## Local development
 
-Open the extension directory in VS Code with Node.js and npm available.
+[![Build and test status](https://github.com/virtuosyo/gitkite/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/virtuosyo/gitkite/actions/workflows/ci.yml)
+
+Use Node.js 22 or 24, npm, and Git 2.38 or later. Run these commands from the repository root.
 
 ```sh
 npm ci
@@ -195,4 +216,8 @@ npm run check
 npm run build
 ```
 
-The tests use temporary Git repositories. Press **F5** to start the Extension Development Host and open a test repository. With the `@vscode/vsce` CLI installed, run `npm run package` to create `gitkite.vsix` in the parent directory.
+The tests use temporary Git repositories. Press **F5** in VS Code to start the Extension Development Host and open a test repository.
+
+To build a local installer, run `npm install -g @vscode/vsce@3.9.1` once, then `npm run package`. This checks types, builds both panels and the extension host, and writes `../gitkite.vsix`. Choose **Extensions → … → Install from VSIX…** to install it.
+
+For bug reports, include the GitKite, VS Code, and Git versions, plus the smallest example that reproduces the problem. [Open an issue](https://github.com/virtuosyo/gitkite/issues/new/choose) with sample data and remove private paths, remotes, and credentials.

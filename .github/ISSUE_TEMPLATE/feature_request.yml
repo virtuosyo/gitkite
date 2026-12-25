@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest an improvement to a Git workflow. English and Chinese are welcome.
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What are you trying to do? / 想完成什么操作？
+      description: Describe your current workflow and where you get stuck. Use sample data.
+    validations:
+      required: true
+  - type: textarea
+    id: improvement
+    attributes:
+      label: Suggested behavior / 期望的操作方式
+      description: An example using a specific command, panel, or shortcut is helpful.
