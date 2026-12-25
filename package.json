@@ -4,6 +4,26 @@
   "icon": "media/gitkite.png",
   "description": "%description%",
   "publisher": "GitKite",
+  "author": "virtuosyo",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/virtuosyo/gitkite.git"
+  },
+  "homepage": "https://github.com/virtuosyo/gitkite#readme",
+  "bugs": {
+    "url": "https://github.com/virtuosyo/gitkite/issues"
+  },
+  "keywords": [
+    "git",
+    "git graph",
+    "git history",
+    "git blame",
+    "changelists",
+    "partial commits",
+    "diff",
+    "rebase",
+    "worktrees"
+  ],
   "version": "0.6.1",
   "license": "UNLICENSED",
   "engines": {
@@ -405,7 +425,8 @@
     "test": "node --test test/*.cjs",
     "check": "tsc --noEmit",
     "build": "node build.mjs",
-    "package": "npm run check && npm run build && vsce package --no-dependencies --allow-missing-repository -o ../gitkite.vsix"
+    "vscode:prepublish": "npm run check && npm run build",
+    "package": "vsce package --no-dependencies -o ../gitkite.vsix"
   },
   "devDependencies": {
     "@types/node": "20.17.30",
