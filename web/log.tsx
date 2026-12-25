@@ -4,12 +4,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Undo2, ArrowDown, ArrowLeft, ArrowLeftRight, BookOpen, Cherry, ChevronDown, ChevronRight,
-  GitMerge, Keyboard, History, RotateCcw, Cloud, CloudDownload, Copy, Ellipsis, File, FileCode2, FileDiff, Folder, FolderGit2, FolderOpen,
+  GitMerge, Keyboard, History, RotateCcw, CloudDownload, Copy, Ellipsis, File, FileCode2, FileDiff, Folder, FolderGit2, FolderOpen,
   GitCommitHorizontal, GitCompare, GitPullRequest, ListFilter, LoaderCircle,
-  FolderTree, PanelLeft, PanelRight, Plus, RefreshCw, Regex, Search, Check, Tag, Upload, X
+  FolderTree, PanelLeft, PanelRight, Plus, RefreshCw, Regex, Search, Check, Upload, X
 } from 'lucide-react'
 import { call, onRefresh, ui } from './client'
 import { graphRows, useGraphHover } from './graph'
+import { CommitRefs, indexCommitRefs } from './commitRefs'
 import { action, placement, Popup, type MenuState, type ShowMenu } from './menu'
 import {CompareTools, PairBar, pinMenu} from './compare'
 import type {VersionPoint,VersionPair} from '../src/types'
@@ -50,23 +51,31 @@ const tabName = (tab: Tab) => tab.pair ? tab.pair.base.name+' → '+tab.pair.tar
   : tab.path || tab.directory ? basename(tab.path || tab.directory!) : tab.ref?.match(/^[a-f0-9]{40,64}$/) ? t('日志 · ', 'Log · ')+tab.ref.slice(0,8) : short(tab.ref) || t('全部提交', 'All Commits')
 
 function Resize({side}: {side:'left'|'right'|'top'}) {
-  return <div role="separator" className={'sash ' + side} onPointerDown={event => {
-    const parent = event.currentTarget.parentElement!
-    const move = (e:PointerEvent) => {
-      const box = parent.getBoundingClientRect()
-      const value = side === 'top' ? (e.clientY - box.top) / box.height * 100
-        : side === 'left' ? e.clientX - box.left : box.right - e.clientX
-      const size = side === 'top' ? Math.min(90,Math.max(18,value)) + '%' : Math.min(640,Math.max(126,value)) + 'px'
-      parent.style.setProperty('--' + side, size)
-      save({ [side]: size })
-    }
-    const stop = () => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', stop)
-    }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', stop)
-  }}/>
+  const property = '--' + side
+  function setSize(sash: HTMLElement, value?: string) {
+    const layout = sash.closest<HTMLElement>('.workbench')!
+    if (value) layout.style.setProperty(property, value)
+    else layout.style.removeProperty(property)
+    save({ [side]: value })
+  }
+  return <div role="separator" className={'sash ' + side}
+    aria-orientation={side === 'top' ? 'horizontal' : 'vertical'}
+    title={t('双击恢复默认尺寸', 'Double-click to reset size')}
+    onDoubleClick={e => setSize(e.currentTarget)}
+    onPointerDown={e => {
+      if (e.button === 0) e.currentTarget.setPointerCapture(e.pointerId)
+    }}
+    onPointerMove={e => {
+      if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
+      const box = e.currentTarget.closest('aside')!.getBoundingClientRect()
+      if (side === 'top') {
+        const percent = (e.clientY - box.top) / box.height * 100
+        setSize(e.currentTarget, Math.min(90, Math.max(18, percent)) + '%')
+      } else {
+        const width = side === 'left' ? e.clientX - box.left : box.right - e.clientX
+        setSize(e.currentTarget, Math.min(640, Math.max(126, width)) + 'px')
+      }
+    }}/>
 }
 
 type Selection = {ids:string[], source:string, range?:boolean}
@@ -114,7 +123,7 @@ function CommitList({actions,tab,direction,selection,select,epoch}:ListProps) {
   const [offset,setOffset] = useState(0)
   const [height,setHeight] = useState(800)
   const graph = useMemo(()=>graphRows(rows,more,ws.head),[rows,more,ws.head])
-  const refKinds = useMemo(()=>new Map(ws.refs.map(r=>[r.hash+' '+r.name,r.kind])),[ws.refs])
+  const refsByHash = useMemo(()=>indexCommitRefs(ws.refs),[ws.refs])
   useGraphHover(scroller,graph)
   const current = selection.source === source ? selection.ids : []
   const chosen = useRef(selection)
@@ -262,14 +271,12 @@ function CommitList({actions,tab,direction,selection,select,epoch}:ListProps) {
       <div style={{height:rows.length*26, position:'relative'}}>
         {rows.slice(start,end).map((row,i)=>{
           const index=start+i
-          const kind=refKinds.get(row.hash+' '+row.refs[0])
-          const RefIcon=kind==='tag'?Tag:kind==='remote'?Cloud:BranchIcon
           return <div key={row.hash} data-commit={row.hash} className={'commit-row ' + (ids.has(row.hash)?'active ':'') + (row.hash===ws.head?'head':'')}
             style={{top:index*26}} onClick={e=>choose(index,e.shiftKey,e.metaKey||e.ctrlKey)}
             onContextMenu={e=>rowMenu(e,index)} title={row.subject+'\n'+row.author+' · '+fmt(row.date)+' · '+row.hash}>
             <div className="graph" style={{width:graph.width}}>{graph.rows[index]}</div>
             <span className="subject clip">{row.subject || t('(无提交说明)', '(No commit message)')}</span>
-            {!!row.refs.length && <span className={'badge '+(kind||'')} title={row.refs.join('\n')}><RefIcon/><span className="clip">{row.refs.join(', ')}</span></span>}
+            {!!row.refs.length && <CommitRefs names={row.refs} refs={refsByHash.get(row.hash)}/>}
             <span className="author clip">{row.author}</span>
             <time>{fmt(row.date).slice(5)}</time><CopyHash hash={row.hash} fail={fail}/>
           </div>
@@ -376,7 +383,7 @@ function Inspector({actions,selection,tree,pair,epoch,resetRange}:{
     return ()=>{live=false;clearTimeout(timer)}
   },[repo,key,epoch])
   const comparison=tree || pair || selection.range
-  return <aside className={'inspector '+(comparison?'expanded':'')} style={{'--top':cache.top} as React.CSSProperties}>
+  return <aside className={'inspector '+(comparison?'expanded':'')}>
     <Resize side="right"/>
     <div className="file-group">
       <div className="bar file-bar">
@@ -552,7 +559,7 @@ function Log() {
     setSelection({ids:[],source:''})
     switchTab(tabs.map(t=>t.id===tab.id?{...t,ref}:t),tab.id)
   }
-  const style={'--left':cache.left,'--right':cache.right} as React.CSSProperties
+  const style={'--left':cache.left,'--right':cache.right,'--top':cache.top} as React.CSSProperties
   const closeTool=()=>{setTool(undefined);void refresh()}
   return <main className="workbench" style={style}>
     {tool?.kind==='worktrees' && <Worktrees repo={repo} epoch={epoch} start={tool.start} onClose={closeTool}/>}

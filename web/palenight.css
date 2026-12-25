@@ -1,6 +1,7 @@
 /* Scope palette overrides below the host's :root. Keep the user's fonts and scale. */
 html[data-branchdesk-theme="palenight"] body.vscode-dark:not(.vscode-high-contrast, .vscode-high-contrast-light) {
   color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
   --vscode-sideBar-background: #292d3e;
   --vscode-panel-background: var(--vscode-sideBar-background);
   --vscode-editor-background: var(--vscode-panel-background);
@@ -26,7 +27,7 @@ html[data-branchdesk-theme="palenight"] body.vscode-dark:not(.vscode-high-contra
   --vscode-input-background: #34384d;
   --vscode-input-border: #5c537f;
   --vscode-input-foreground: #eeeefa;
-  --vscode-input-placeholderForeground: var(--vscode-input-foreground);
+  --vscode-input-placeholderForeground: #b9bed5;
   --vscode-inputOption-activeBackground: initial;
   --vscode-inputOption-activeBorder: transparent;
   --vscode-inputOption-activeForeground: var(--vscode-textLink-foreground);
@@ -97,8 +98,11 @@ html[data-branchdesk-theme="palenight"] body.vscode-dark:not(.vscode-high-contra
   --ref-active: var(--vscode-charts-green);
 }
 
-/* Keep the file list neutral. Red and green mark individual lines in the diff. */
-html[data-branchdesk-theme="palenight"] body.vscode-dark:not(.vscode-high-contrast, .vscode-high-contrast-light) .inspector .file {
-  --vscode-gitDecoration-addedResourceForeground: var(--vscode-foreground);
-  --vscode-gitDecoration-deletedResourceForeground: var(--vscode-foreground);
+/* Keep long filenames neutral and reserve Git colors for the status letter. */
+html[data-branchdesk-theme="palenight"] body.vscode-dark:not(.vscode-high-contrast, .vscode-high-contrast-light) .inspector .file:not(.active) .clip {
+  color: var(--vscode-foreground);
+}
+
+html[data-branchdesk-theme="palenight"] body.vscode-dark:not(.vscode-high-contrast, .vscode-high-contrast-light) .commit-row.active .badge {
+  color: color-mix(in srgb, var(--ref-color) 60%, white);
 }

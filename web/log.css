@@ -74,7 +74,7 @@ input::placeholder { color: var(--vscode-input-placeholderForeground); }
 }
 :is(.log-search, .branch-tools) .field input {
   height: 100%;
-  font-size: calc(var(--vscode-font-size) + 1px);
+  font-size: var(--vscode-font-size);
   padding: 0 3px;
   text-overflow: ellipsis;
 }
@@ -100,22 +100,20 @@ input::placeholder { color: var(--vscode-input-placeholderForeground); }
   .log-search.bar { gap: 1px; padding-inline: 4px; }
   .log-search .field { padding-inline: 3px 2px; gap: 1px; }
   .log-search .field button { width: 24px; }
-  .log-search .field input { font-size: var(--vscode-font-size); }
 }
 @container (max-width: 210px) {
   .branch-tools .field { padding-inline: 3px 2px; }
   .branch-tools .field button { width: 22px; }
-  .branch-tools .field input { font-size: var(--vscode-font-size); }
 }
 .filters { overflow: auto; }
 .filters input { flex: 1; min-width: 80px; }
 .filters input[type=date] { flex: 0 0 122px; font-size: var(--small); }
 svg.lucide-cherry { width: 16px; height: 16px; stroke-width: 2; }
-.branches { flex: none; width: min(var(--left, clamp(184px, 19vw, 325px)), 32vw); border-right: 1px solid var(--border); }
+.branches { flex: none; width: min(var(--left, clamp(184px, 16.7vw, 275px)), 32vw); border-right: 1px solid var(--border); }
 .folder, .file { padding: 0 7px; width: 100%; height: var(--line); position: relative; border-radius: 0; }
 .file:hover:enabled, .folder:hover:enabled, .commit-row:hover { background-color: var(--hover); }
 .file svg { color: var(--vscode-charts-blue,var(--accent)); }
-.sash { position: absolute; z-index: 5; }
+.sash { position: absolute; z-index: 5; touch-action: none; }
 .sash:is(.left,.right) { top: 0; bottom: 0; width: 5px; cursor: col-resize; }
 .sash.left { right: -3px; }
 .sash.right { left: -3px; }
@@ -143,15 +141,20 @@ svg.lucide-cherry { width: 16px; height: 16px; stroke-width: 2; }
 .hash:hover .lucide-copy { display:block; }
 .hash .lucide-check { color: var(--vscode-charts-green,var(--accent)); }
 .commit-row time { font-variant-numeric: tabular-nums; flex: 0 0 85px; }
-.badge { max-width: 24%; font-size: var(--small); color: var(--accent); gap: 4px; }
-.badge svg { width: 13px; }
-.badge.tag { color:var(--vscode-charts-orange,var(--accent)); }
-.badge.remote { color:var(--vscode-charts-purple,var(--accent)); }
-.badge { background:color-mix(in srgb,currentColor 9%,transparent); border-radius:3px; padding:0 4px; }
-.inspector { width: min(var(--right,clamp(250px,26vw,480px)), 38vw); flex: none; border-left: 1px solid var(--border); }
+.commit-refs { display: flex; align-items: center; min-width: 0; max-width: min(30%, 320px); gap: 4px; }
+.commit-refs .compact-count { display: none; }
+.badge {
+  --ref-color: var(--accent);
+  font-size: var(--small); color: var(--ref-color); gap: 4px;
+  background: color-mix(in srgb,currentColor 9%,transparent); border-radius: 3px; padding: 0 4px;
+}
+.badge svg.lucide { width: 13px; height: 13px; }
+.badge.tag { --ref-color: var(--vscode-charts-orange,var(--accent)); }
+.badge.remote { --ref-color: var(--vscode-charts-purple,var(--accent)); }
+.inspector { width: min(var(--right,clamp(250px,23.5vw,420px)), 38vw); flex: none; border-left: 1px solid var(--border); }
 .tree-only .inspector { flex: 1; width: auto; }
 .tree-only .sash.right { display: none; }
-.file-group { height: var(--top,52%); border-bottom: 1px solid var(--border); }
+.file-group { height: var(--top,57%); border-bottom: 1px solid var(--border); }
 .expanded .file-group { height: 100%; border: 0; }
 .file-bar { padding: 0 11px; container-type: inline-size; }
 .file-bar > svg { color: var(--muted); }
@@ -214,9 +217,12 @@ details div { padding: 2px 0 1px 10px; }
 .busy svg,.spin { animation: rotate 1.25s linear infinite; }
 @keyframes rotate { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .busy svg,.spin { animation: none; } }
-@container (max-width: 665px) { .commit-row .hash { display: none; } }
+@container (max-width: 665px) {
+  .commit-row .hash, .commit-refs .badge + .badge, .commit-refs .extra-count { display: none; }
+  .commit-refs .compact-count { display: inline; }
+}
 @container (max-width: 545px) { .commit-row time, .wide { display: none; } }
-@container (max-width: 405px) { .author, .badge { display: none; } .field > svg { display: none; } }
+@container (max-width: 405px) { .author, .commit-refs { display: none; } .field > svg { display: none; } }
 @media (max-width: 930px) { .large { display: none; } }
 @media (max-width: 740px) {
   .optional, .repo { display: none; }

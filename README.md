@@ -86,6 +86,8 @@ Inline blame shows the author, date, and message for the current line. Hover ove
 
 ## Browse branches and compare revisions
 
+Drag a divider to resize the branch list, file list, or commit details. Double-click it to restore its default size. Hover over a branch or tag label in the graph to see all names on that commit, including any hidden behind a count.
+
 Click a branch to filter the log. The bold branch is checked out, and the highlighted row is the current filter. **Ctrl+click** or **Cmd+click** opens a separate tab. To switch branches, right-click and select **Check Out**.
 
 Hover over a branch to see its upstream and latest commit, or select the star to mark it as a favorite. The star beside **All Branches** toggles **Favorites Only**. In **Branch View Options**, group by directory, include underscore prefixes, or use a flat list. GitKite remembers favorites, sorting, grouping, and collapsed folders per repository in your workspace.
