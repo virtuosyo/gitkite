@@ -1,0 +1,18 @@
+.compare-tools, .pin-chip, .pair-bar { display:flex; align-items:center; gap:1px; }
+.compare-tools>button+button,.pin-chip>button+button { width:17px; padding:1px; }
+.pin-chip { background:var(--vscode-badge-background,var(--hover)); color:var(--vscode-badge-foreground,var(--accent)); border-radius:4px; max-width:min(16vw,180px); flex:none; }
+.pin-chip>button:first-child { flex:1; }
+.pin-chip button,.compare-tools button { gap:3px; height:23px; }
+.compare-tools>button:first-child { padding-right:1px; }
+.pin-chip button svg.lucide,.compare-tools svg.lucide-chevron-down { width:13px; }
+.pair-bar { flex:none; padding:3px 7px; gap:4px; overflow-x:auto; border-bottom:1px solid var(--border); }
+.pair-bar .version-point { color:var(--accent); max-width:24%; min-width:74px; gap:5px; }
+.pair-bar .version-point code { color:var(--muted); }
+.pair-bar .version-point svg { width:12px; }
+.pair-bar .swap:not(:hover) svg:last-child,.pair-bar .swap:hover svg:first-child { display:none; }
+.pair-bar .pair-option { font-size:var(--small); gap:4px; }
+.pair-bar button { height:23px; }
+.pair-bar button[aria-pressed=true] { background-color:var(--vscode-inputOption-activeBackground,color-mix(in srgb,var(--accent) 11%,transparent)); }
+.pair-bar::-webkit-scrollbar { height:3px; }
+@media(max-width:860px){.pair-bar .version-point code{display:none;}.pair-bar .version-point{max-width:18%;}}
+@media(max-width:680px){.pair-bar .pair-option svg.lucide{display:none;}.pin-chip>button:first-child span {display:none;}}

@@ -1,0 +1,14 @@
+**/*
+!dist/extension.js
+!dist/commit.js
+!dist/log.js
+!dist/commit.css
+!dist/log.css
+!media/branch.svg
+!media/gitkite.png
+!README.md
+!docs/README.zh-CN.md
+!package.json
+!package.nls.json
+!package.nls.zh.json
+!THIRD_PARTY_NOTICES.txt

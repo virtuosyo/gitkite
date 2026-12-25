@@ -1,0 +1,44 @@
+.commit-options {
+  max-height: clamp(150px, 36vh, 340px);
+  margin-bottom: 7px;
+  padding: 4px 2px;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--separator);
+  font-size: var(--small);
+}
+.commit-options label { cursor: pointer; min-height: 24px; }
+.commit-options label:has(input:disabled) { opacity: .65; cursor: default; }
+.commit-options .author { display: flex; margin-bottom: 3px; }
+.commit-options .author input {
+  flex: 1;
+  padding: 4px 6px;
+  min-width: 0;
+  border-radius: 3px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border, transparent);
+}
+.commit-options h4 { margin: 5px 0 3px; font-weight: 600; }
+.check-toggles { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 6px; }
+@media (min-width: 485px) { .check-toggles { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+@media (max-width: 245px) { .check-toggles { grid-template-columns: 1fr; } }
+.hooks { margin: 5px 0; color: var(--muted); overflow-wrap: anywhere; }
+.check-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0; }
+.check-buttons button { padding: 4px; gap: 4px; color: var(--vscode-textLink-foreground); }
+.check-buttons button:first-child {
+  padding-inline: 7px;
+  color: var(--vscode-button-secondaryForeground);
+  background: var(--vscode-button-secondaryBackground);
+}
+.check-buttons button:first-child:enabled:hover { background: var(--vscode-button-secondaryHoverBackground); }
+.check-output { overflow-wrap: anywhere; border-top: 1px solid var(--separator); padding-top: 5px; }
+.check-output [role=status] { display: flex; align-items: center; gap: 5px; padding-bottom: 3px; font-weight: 600; }
+.check-output button { display: block; width: 100%; text-align: left; padding: 3px; overflow-wrap: anywhere; }
+.check-output bdi { color: var(--vscode-textLink-foreground); }
+.review .icon[aria-expanded=true] { color: var(--vscode-textLink-foreground); background: var(--hover); }
+.options-note { max-width: 100%; text-align: left; font-size: var(--small); color: var(--vscode-textLink-foreground); margin: 1px 0 5px; }
+.options-note span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+@media (max-width: 260px) {
+  .review { gap: 3px; font-size: var(--small); }
+  .preview svg, .check-buttons svg { display: none; }
+}

@@ -1,0 +1,89 @@
+.branches {
+  container-type:inline-size;
+  --ref-active:var(--vscode-gitDecoration-addedResourceForeground,var(--vscode-charts-green,#41ae80));
+  --ref-star:var(--vscode-charts-yellow,#da9e13);
+  --ref-icon:var(--vscode-gitDecoration-stageModifiedResourceForeground,var(--vscode-charts-blue,var(--accent)));
+}
+.branch-tools.bar { gap:2px; padding-inline:6px 4px; }
+.branch-tools>button { width:23px; padding:0; justify-content:center; }
+.ref-list { flex:1; padding:3px 0 8px; }
+.ref-root { display:flex; position:relative; }
+.ref-root .favorites-only { position:absolute; right:6px; top:2px; padding:3px; height:22px; color:var(--muted); }
+.favorites-only[aria-pressed=true] svg { color:var(--ref-star); fill:currentColor; }
+.ref-root .active + .favorites-only { color:var(--vscode-list-inactiveSelectionForeground,inherit); }
+.ref-list .branch-row,.ref-list .group {
+  position:relative; width:100%; height:var(--line); border-radius:0;
+  padding-inline:calc(6px + min(var(--depth,0) * 13px, 32cqw)) 7px; gap:4px;
+}
+.ref-list .group { font-weight:600; }
+.ref-list .root { padding-inline:9px 30px; gap:7px; }
+.ref-list .group.nested { font-weight:400; }
+.ref-list .group.nested svg:nth-child(2) { color:var(--vscode-symbolIcon-folderForeground,var(--muted)); }
+.ref-list .group>svg:first-child { width:14px; color:var(--muted); }
+.ref-list .group>svg:nth-child(2),.ref-list .root:not(.active) svg { color:var(--vscode-icon-foreground,var(--muted)); }
+.ref-list .group small { margin-left:2px; font-weight:400; font-variant-numeric:tabular-nums; }
+.ref-list .leaf { gap:2px; padding-inline-end:8px; }
+.ref-list .leaf::before,.ref-list .nested::before {
+  content:''; width:1px; height:100%; position:absolute; left:calc(min(var(--depth,0) * 13px,32cqw) - 1px);
+  background:var(--vscode-tree-inactiveIndentGuidesStroke,color-mix(in srgb,var(--muted) 25%,transparent));
+}
+.ref-list .leaf:is(:hover,:focus-within)::before { background:var(--vscode-tree-indentGuidesStroke,var(--muted)); }
+.ref-list .leaf :is(.refname,.br-star) { border-radius:0; padding:0; }
+.ref-list .leaf :is(.refname,.br-star):hover:enabled { background:none; }
+.leaf .refname { flex:1; overflow:hidden; }
+.leaf .refname .clip { text-align:left; direction:rtl; }
+.leaf .br-star { flex:none; width:22px; justify-content:center; }
+.ref-list .br-star[aria-pressed=true] { background:transparent; outline:none; }
+.ref-list .br-star[aria-pressed=true]:focus-visible { outline:1px solid var(--vscode-focusBorder); }
+.leaf .kind { color:var(--ref-icon); }
+.leaf.remote .kind { color:var(--vscode-charts-purple,var(--accent)); }
+.leaf.tag .kind { color:var(--vscode-charts-orange,var(--accent)); }
+.leaf.current .kind { color:var(--ref-active); stroke-width:2.1; }
+.leaf.current .refname { font-weight:600; }
+.leaf.current:is(.favorite,:hover,:focus-within) .br-star::after {
+  content:''; position:absolute; left:5px; width:5px; height:5px; border-radius:50%; background:var(--ref-active);
+}
+.leaf .br-star .star { color:var(--ref-star); display:none; }
+.leaf:is(.favorite,:hover,:focus-within) .star { display:block; }
+.leaf:is(.favorite,:hover,:focus-within) .kind { display:none; }
+.leaf.favorite .star { fill:currentColor; }
+.leaf .br-star:hover .star { stroke-width:2.4; }
+.ref-list .leaf mark { background-color:transparent; color:var(--vscode-list-highlightForeground,var(--accent)); font-weight:650; }
+.ref-list .active mark { color:inherit; text-decoration:underline; }
+.ref-list :is(.branch-row,.group):not(.active):is(:hover:enabled,:hover,:focus-within) { background-color:var(--hover); }
+.ref-list .leaf:has(:focus-visible) { outline:1px solid var(--vscode-focusBorder); outline-offset:-1px; }
+.ref-list .leaf.active:focus-within .kind,.ref-list .leaf.active:focus-within .br-status * { color:inherit; }
+.br-status,.br-actions,.br-status small { display:flex; align-items:center; gap:2px; }
+.br-status { gap:6px; pointer-events:none; flex:none; }
+.br-status svg.lucide { width:12px; height:12px; stroke-width:2.3; }
+.br-status code { color:var(--ref-active); font-size:10px; letter-spacing:.2px; font-weight:600; }
+.br-status .behind { color:var(--vscode-charts-orange,var(--accent)); }
+.br-status .ahead { color:var(--ref-active); }
+.br-actions {
+  position:absolute; top:2px; bottom:2px; right:5px; opacity:0; pointer-events:none;
+  background:var(--vscode-panel-background); border-radius:3px;
+}
+.br-actions button { width:23px; height:22px; justify-content:center; padding:1px; color:var(--vscode-foreground); }
+.br-actions button:hover:enabled,.br-actions button:focus-visible { color:var(--accent); background:var(--vscode-toolbar-hoverBackground,var(--hover)); }
+.br-actions .more svg { width:16px; }
+.leaf:is(:hover,:has(:focus-visible)) .br-actions { opacity:1; pointer-events:auto; isolation:isolate; }
+.leaf:is(:hover,:has(:focus-visible)) .br-actions::before { content:''; position:absolute; inset:0; pointer-events:none; background-color:var(--hover); z-index:-1; }
+.leaf:is(:hover,:has(:focus-visible)) .br-status { visibility:hidden; min-width:46px; }
+.leaf.current:is(:hover,:has(:focus-visible)) .br-status { min-width:22px; }
+.ref-list .leaf.active:hover { box-shadow:inset 3px 0 var(--vscode-focusBorder),inset 0 0 0 1px var(--vscode-focusBorder); }
+.leaf.active .br-actions button { color:var(--vscode-foreground); }
+.ref-tip {
+  position:fixed; z-index:9; pointer-events:none; min-width:184px; max-width:min(260px,94vw);
+  background:var(--vscode-editorHoverWidget-background,var(--vscode-editorWidget-background,var(--vscode-panel-background)));
+  border:1px solid var(--vscode-editorHoverWidget-border,var(--border)); border-radius:5px;
+  box-shadow:0 2px 10px var(--vscode-widget-shadow); padding:7px 10px; line-height:1.75;
+}
+.ref-tip strong,.ref-tip div:not(.clip) { display:flex; align-items:center; gap:6px; }
+.ref-tip div { color:var(--muted); font-size:var(--small); }
+.ref-tip svg { color:var(--accent); }
+.br-all { color:var(--accent); }
+.commit-row.ref-peek { outline:1px solid var(--vscode-focusBorder); outline-offset:-1px; }
+.commit-row.ref-peek:not(.active) { background:var(--vscode-list-hoverBackground,var(--hover)); }
+.commit-row.ref-peek .graph-dot { stroke:var(--vscode-focusBorder); stroke-width:3px; }
+@container (max-width:210px) { .branch-tools .br-locate { display:none; } .br-status code { display:none; } }
+@container (max-width:166px) { .branch-tools .br-create { display:none; } .br-status { display:none; } }

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>GitKite</title>
+  <defs>
+    <linearGradient id="kite" gradientUnits="userSpaceOnUse" x1="28" y1="18" x2="72" y2="82">
+      <stop stop-color="#22dfff"/>
+      <stop offset=".36" stop-color="#11aaff"/>
+      <stop offset=".7" stop-color="#1062ff"/>
+      <stop offset="1" stop-color="#4e29ff"/>
+    </linearGradient>
+    <linearGradient id="trunk" gradientUnits="userSpaceOnUse" x1="50" y1="10" x2="50" y2="90">
+      <stop stop-color="#22dfff"/>
+      <stop offset=".52" stop-color="#018ff4"/>
+      <stop offset="1" stop-color="#4140ed"/>
+    </linearGradient>
+    <linearGradient id="branch" gradientUnits="userSpaceOnUse" x1="50" y1="60" x2="71" y2="45">
+      <stop stop-color="#097cf3"/>
+      <stop offset="1" stop-color="#00caff"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(2 2) scale(.96)" stroke-width="6.5">
+    <path d="M50 90 10 50Q7 47 11 43L45 11Q50 6 55 11L89 43Q93 47 90 50Z" stroke="url(#kite)"/>
+    <path d="M50 9V90" stroke="url(#trunk)"/>
+    <path d="M50 60Q50 45 71 45" stroke="url(#branch)"/>
+    <circle cx="50" cy="10" r="8.6" fill="#22dfff"/>
+    <circle cx="71" cy="45" r="7.9" fill="#00caff"/>
+    <circle cx="50" cy="90" r="8.9" fill="#4140ed"/>
+  </g>
+</svg>

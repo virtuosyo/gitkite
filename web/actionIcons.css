@@ -1,0 +1,39 @@
+/* Keep colors on action glyphs only. Navigation, graph lanes and file status have their own meanings. */
+@media (forced-colors: none) {
+  body:is(.vscode-dark, .vscode-light):not(.vscode-high-contrast, .vscode-high-contrast-light) {
+    --icon-pick: var(--vscode-charts-red, #ff6374);
+    --icon-sync: var(--vscode-textLink-foreground);
+    --icon-create: var(--vscode-charts-green, var(--vscode-gitDecoration-addedResourceForeground));
+    --icon-compare: var(--vscode-charts-purple, var(--vscode-textLink-foreground));
+    --icon-amber: var(--vscode-charts-yellow, var(--vscode-editorWarning-foreground));
+
+    .lucide-cherry { color: var(--icon-pick); }
+    :is(.toolbar, .context-menu) > button:enabled > :is(.lucide-cloud-download, .lucide-arrow-down),
+    button:enabled > :is(.lucide-refresh-cw, .lucide-archive, .lucide-inbox) {
+      color: var(--icon-sync);
+    }
+
+    .toolbar > button:enabled > .lucide-git-commit-horizontal,
+    button:enabled:not([aria-pressed=true]) > :is(.lucide-plus, .lucide-upload) {
+      color: var(--icon-create);
+    }
+
+    :is(.compare-tools, .br-actions, .context-menu) button > :is(.lucide-git-compare, .lucide-git-merge, .lucide-git-pull-request) {
+      color: var(--icon-compare);
+    }
+
+    :is(.commit-panel, .context-menu) button:enabled > :is(.lucide-undo2, .lucide-rotate-ccw),
+    .context-menu .lucide-star {
+      color: var(--icon-amber);
+    }
+    button:enabled > .lucide-trash2 { color: var(--vscode-errorForeground); }
+
+    /* Use the menu selection foreground to raise contrast on the active row. */
+    :is(.context-menu, .file-menu) button:is(:hover, :focus-visible) > svg.lucide {
+      color: inherit;
+    }
+    .context-menu button:is(:hover, :focus-visible) > svg.lucide-cherry {
+      color: color-mix(in srgb, var(--icon-pick) 68%, currentColor);
+    }
+  }
+}

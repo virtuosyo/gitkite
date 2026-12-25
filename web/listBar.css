@@ -1,0 +1,18 @@
+.list-bar,.list-switch { display:flex; gap:3px;align-items:center; min-width:0; }
+.list-bar { margin:0; height:31px; flex:none; padding:2px 7px 2px 9px; border-bottom:1px solid var(--separator); }
+.list-switch { position:relative; gap:6px; margin-right:auto; max-width:calc(100% - 90px); padding:3px; border-radius:3px; }
+.list-switch:hover { background:var(--hover); }
+.list-switch>svg:first-child { color:var(--vscode-textLink-foreground); }
+.list-switch>svg:last-of-type { width:12px; }
+.list-switch span { min-width:0; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; font-weight:600; }
+.list-switch select { cursor:pointer; position:absolute; opacity:0; inset:0; width:100%; color:var(--vscode-dropdown-foreground); background:var(--vscode-dropdown-background); }
+.list-switch:focus-within { outline:1px solid var(--vscode-focusBorder); }
+.list-switch small { font-size:var(--small); color:var(--muted); font-variant-numeric:tabular-nums; }
+.list-bar .icon { width:22px; flex:none; }
+.list-bar .icon svg,.undo-local svg { width:14px; height:14px; }
+.changes .file-menu { max-height:min(202px,calc(100vh - 9px)); }
+.changes .move-part { flex:none; width:20px; min-height:21px; padding:0; }
+.commit-panel .commit-tabs .undo-local { width:auto; margin-left:auto; display:flex; padding:3px 5px; align-items:center; justify-content:center; gap:4px; color:var(--muted); border:0; border-radius:3px; }
+.undo-local span { font-size:var(--small); }
+.commit-tabs .undo-local:enabled:hover { color:var(--vscode-foreground); }
+@media(max-width:295px){.undo-local span {display:none;}.list-bar{gap:1px}}

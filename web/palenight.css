@@ -1,0 +1,104 @@
+/* Scope palette overrides below the host's :root. Keep the user's fonts and scale. */
+html[data-branchdesk-theme="palenight"] body.vscode-dark:not(.vscode-high-contrast, .vscode-high-contrast-light) {
+  color-scheme: dark;
+  --vscode-sideBar-background: #292d3e;
+  --vscode-panel-background: var(--vscode-sideBar-background);
+  --vscode-editor-background: var(--vscode-panel-background);
+  --vscode-foreground: #e4e8f6;
+  --vscode-descriptionForeground: #a1a6c2;
+  --vscode-editor-foreground: var(--vscode-foreground);
+  --vscode-editorLineNumber-foreground: var(--vscode-descriptionForeground);
+  --vscode-icon-foreground: var(--vscode-descriptionForeground);
+  --vscode-symbolIcon-folderForeground: var(--vscode-descriptionForeground);
+  --vscode-panel-border: #454b60;
+  --vscode-sideBarSectionHeader-border: var(--vscode-panel-border);
+  --vscode-panelTitle-activeForeground: var(--vscode-foreground);
+  /* The sidebar uses the purple focus ring and the log uses the blue link accent. */
+  --vscode-panelTitle-activeBorder: initial;
+  --vscode-focusBorder: #9966de;
+  --vscode-sash-hoverBorder: var(--vscode-focusBorder);
+  --vscode-textLink-foreground: #64b9fa;
+  --vscode-tree-indentGuidesStroke: var(--vscode-panel-border);
+  --vscode-tree-inactiveIndentGuidesStroke: #a1a6c240;
+  --vscode-scrollbarSlider-background: #a1a6c23d;
+  --vscode-scrollbarSlider-hoverBackground: #a1a6c278;
+
+  --vscode-input-background: #34384d;
+  --vscode-input-border: #5c537f;
+  --vscode-input-foreground: #eeeefa;
+  --vscode-input-placeholderForeground: var(--vscode-input-foreground);
+  --vscode-inputOption-activeBackground: initial;
+  --vscode-inputOption-activeBorder: transparent;
+  --vscode-inputOption-activeForeground: var(--vscode-textLink-foreground);
+  --vscode-dropdown-background: var(--vscode-input-background);
+  --vscode-dropdown-foreground: var(--vscode-input-foreground);
+  --vscode-dropdown-border: var(--vscode-input-border);
+  --vscode-checkbox-border: var(--vscode-descriptionForeground);
+  --vscode-checkbox-background: transparent;
+  --vscode-button-background: #674193;
+  --vscode-button-hoverBackground: #7a50aa;
+  --vscode-button-foreground: white;
+  --vscode-button-border: transparent;
+  --vscode-button-secondaryBackground: #414464;
+  --vscode-button-secondaryHoverBackground: #505578;
+  --vscode-button-secondaryForeground: var(--vscode-foreground);
+  --vscode-toolbar-hoverBackground: #e4e8f614;
+  --vscode-toolbar-activeBackground: #e4e8f626;
+  --vscode-list-hoverBackground: #3b425b;
+  --vscode-list-activeSelectionBackground: #534683;
+  --vscode-list-activeSelectionForeground: white;
+  --vscode-list-inactiveSelectionBackground: #414464;
+  --vscode-list-inactiveSelectionForeground: var(--vscode-foreground);
+  --vscode-list-focusBackground: var(--vscode-list-inactiveSelectionBackground);
+  --vscode-list-highlightForeground: var(--vscode-textLink-foreground);
+  --vscode-editor-selectionBackground: var(--vscode-list-activeSelectionBackground);
+  --vscode-editor-inactiveSelectionBackground: var(--vscode-list-inactiveSelectionBackground);
+  --vscode-badge-background: var(--vscode-list-hoverBackground);
+  --vscode-badge-foreground: var(--vscode-textLink-foreground);
+
+  --vscode-menu-background: #303448;
+  --vscode-menu-border: var(--vscode-panel-border);
+  --vscode-menu-separatorBackground: var(--vscode-panel-border);
+  --vscode-menu-foreground: var(--vscode-foreground);
+  --vscode-menu-selectionBackground: var(--vscode-list-activeSelectionBackground);
+  --vscode-menu-selectionForeground: var(--vscode-list-activeSelectionForeground);
+  --vscode-editorWidget-background: #30364b;
+  --vscode-editorWidget-border: #424866;
+  --vscode-editorHoverWidget-background: var(--vscode-editorWidget-background);
+  --vscode-editorHoverWidget-border: var(--vscode-panel-border);
+  --vscode-widget-shadow: #090c1d66;
+
+  --vscode-errorForeground: #f09990;
+  --vscode-editorWarning-foreground: #ffd76e;
+  --vscode-gitDecoration-modifiedResourceForeground: #f6ce87;
+  --vscode-gitDecoration-stageModifiedResourceForeground: var(--vscode-textLink-foreground);
+  --vscode-gitDecoration-renamedResourceForeground: var(--vscode-textLink-foreground);
+  --vscode-gitDecoration-conflictingResourceForeground: var(--vscode-errorForeground);
+  --vscode-gitDecoration-addedResourceForeground: #6ac593;
+  --vscode-gitDecoration-deletedResourceForeground: #ff9c94;
+  --vscode-diffEditor-removedLineBackground: #562f41;
+  --vscode-diffEditor-insertedLineBackground: #33473c;
+  --vscode-diffEditor-removedTextBackground: #773c52;
+  --vscode-diffEditor-insertedTextBackground: #3b604c;
+  --vscode-charts-green: #5dcfad;
+  --vscode-charts-yellow: #fbc367;
+  --vscode-charts-orange: #faa368;
+  --vscode-charts-blue: var(--vscode-textLink-foreground);
+  --vscode-charts-purple: #b588ee;
+  --vscode-charts-red: #ff6374;
+  --vscode-scmGraph-foreground1: #5194ec;
+  --vscode-scmGraph-foreground2: var(--vscode-charts-purple);
+  --vscode-scmGraph-foreground3: var(--vscode-charts-green);
+  --vscode-scmGraph-foreground4: var(--vscode-charts-orange);
+  --vscode-scmGraph-foreground5: #df6479;
+}
+
+html[data-branchdesk-theme="palenight"] body.vscode-dark:not(.vscode-high-contrast, .vscode-high-contrast-light) .branches {
+  --ref-active: var(--vscode-charts-green);
+}
+
+/* Keep the file list neutral. Red and green mark individual lines in the diff. */
+html[data-branchdesk-theme="palenight"] body.vscode-dark:not(.vscode-high-contrast, .vscode-high-contrast-light) .inspector .file {
+  --vscode-gitDecoration-addedResourceForeground: var(--vscode-foreground);
+  --vscode-gitDecoration-deletedResourceForeground: var(--vscode-foreground);
+}

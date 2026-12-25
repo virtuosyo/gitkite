@@ -1,0 +1,35 @@
+.changes .blocks { padding-left: 3px; margin-left: 22px; }
+.split-change .block { padding-inline-end: 5px; gap: 5px; }
+.split-change .block .icon { flex: none; width: 21px; min-height: 22px; height: 22px; justify-content: center; }
+.split-change .block .icon:hover:enabled { background: var(--hover); }
+.split-change .block .split-expand { width: 16px; color: var(--muted); }
+.split-change .block .split-title { overflow: hidden; gap: 5px; }
+.split-title span { overflow: hidden; text-overflow: ellipsis; }
+.split-title small { font-size: inherit; color: var(--vscode-textLink-foreground); }
+.split-title code { flex: 1; }
+.split-change .block .rollback { color: var(--muted); }
+.split-change .block .rollback:enabled:hover { color: var(--vscode-editorWarning-foreground,var(--vscode-foreground)); }
+.split-body { margin-inline-start: 20px; }
+.split-change .split-line { min-height: 22px; padding-block: 1px; }
+.split-change .split-code { display: block; line-height: 19px; min-height: 20px; overflow: hidden; }
+.split-change .split-code code {
+  display: block; padding-inline: 2px 4px; white-space: pre; tab-size: 2; color: var(--vscode-foreground);
+}
+.split-code b {
+  display: inline-block; font-weight: 400; margin-right: 6px;
+  text-align: right; min-width: 4ch; user-select: none;
+}
+.split-old { background: var(--vscode-diffEditor-removedLineBackground,var(--vscode-diffEditor-removedTextBackground)); }
+.split-old b { color: var(--vscode-gitDecoration-deletedResourceForeground,var(--muted)); }
+.split-new { background: var(--vscode-diffEditor-insertedLineBackground,var(--vscode-diffEditor-insertedTextBackground)); }
+.split-new b { color: var(--vscode-gitDecoration-addedResourceForeground,var(--muted)); }
+.split-line .rollback { opacity: 0; pointer-events: none; }
+.split-line:is(:hover,:focus-within) .rollback:enabled { opacity: 1; pointer-events: auto; }
+.split-undo, .split-more { color: var(--vscode-textLink-foreground); padding: 3px 5px; }
+.split-undo svg { width: 13px; }
+.split-line .split-code:focus-visible { outline-offset: -1px; }
+@media (max-width: 290px) {
+  .changes .blocks { margin-left: 9px; }
+  .split-body { margin-inline-start: 8px; }
+  .split-change .block { gap: 3px; }
+}

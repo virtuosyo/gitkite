@@ -1,0 +1,421 @@
+{
+  "name": "gitkite",
+  "displayName": "%displayName%",
+  "icon": "media/gitkite.png",
+  "description": "%description%",
+  "publisher": "GitKite",
+  "version": "0.6.1",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Visualization"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onFileSystem:branchdesk"
+  ],
+  "main": "./dist/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "branchdesk-log",
+          "title": "%view.log%",
+          "icon": "media/branch.svg"
+        }
+      ],
+      "activitybar": [
+        {
+          "id": "branchdesk-commit",
+          "title": "GitKite",
+          "icon": "media/branch.svg"
+        }
+      ]
+    },
+    "views": {
+      "branchdesk-log": [
+        {
+          "id": "branchdesk.log",
+          "type": "webview",
+          "name": "%view.log%",
+          "visibility": "visible"
+        }
+      ],
+      "branchdesk-commit": [
+        {
+          "id": "branchdesk.commit",
+          "type": "webview",
+          "name": "%view.commit%",
+          "visibility": "visible"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "branchdesk.showLog",
+        "title": "%command.showLog%",
+        "category": "GitKite",
+        "icon": "$(git-graph)"
+      },
+      {
+        "command": "branchdesk.showCommit",
+        "title": "%command.showCommit%",
+        "category": "GitKite",
+        "icon": "$(git-commit)"
+      },
+      {
+        "command": "branchdesk.branches",
+        "title": "%command.branches%",
+        "category": "GitKite",
+        "icon": "$(git-branch)"
+      },
+      {
+        "command": "branchdesk.previousBranch",
+        "title": "%command.previousBranch%",
+        "category": "GitKite",
+        "icon": "$(arrow-left)"
+      },
+      {
+        "command": "branchdesk.updateBranch",
+        "title": "%command.updateBranch%",
+        "category": "GitKite",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "branchdesk.undoCommit",
+        "title": "%command.undoCommit%",
+        "category": "GitKite",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "branchdesk.revertCommit",
+        "title": "%command.revertCommit%",
+        "category": "GitKite"
+      },
+      {
+        "command": "branchdesk.comparePair",
+        "title": "%command.comparePair%",
+        "category": "GitKite",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "branchdesk.newList",
+        "title": "%command.newList%",
+        "category": "GitKite"
+      },
+      {
+        "command": "branchdesk.compare",
+        "title": "%command.compare%",
+        "category": "GitKite",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "branchdesk.refresh",
+        "title": "%command.refresh%",
+        "category": "GitKite",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "branchdesk.fileLog",
+        "title": "%command.fileLog%",
+        "category": "GitKite",
+        "icon": "$(history)"
+      },
+      {
+        "command": "branchdesk.pickRepo",
+        "title": "%command.pickRepo%",
+        "category": "GitKite",
+        "icon": "$(repo)"
+      },
+      {
+        "command": "branchdesk.push",
+        "title": "%command.push%",
+        "category": "GitKite",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "branchdesk.showShelf",
+        "category": "GitKite",
+        "title": "%command.showShelf%",
+        "icon": "$(archive)"
+      },
+      {
+        "command": "branchdesk.showStash",
+        "category": "GitKite",
+        "title": "%command.showStash%",
+        "icon": "$(inbox)"
+      },
+      {
+        "command": "branchdesk.resolveConflict",
+        "category": "GitKite",
+        "title": "%command.resolveConflict%",
+        "icon": "$(git-merge)"
+      },
+      {
+        "command": "branchdesk.toggleBlame",
+        "category": "GitKite",
+        "title": "%command.toggleBlame%",
+        "icon": "$(account)"
+      },
+      {
+        "command": "branchdesk.blameDetails",
+        "category": "GitKite",
+        "title": "%command.blameDetails%",
+        "icon": "$(history)"
+      },
+      {
+        "command": "branchdesk.toggleInlineBlame",
+        "category": "GitKite",
+        "title": "%command.toggleInlineBlame%",
+        "icon": "$(comment)"
+      },
+      {
+        "command": "branchdesk.selectionLog",
+        "title": "%command.selectionLog%",
+        "category": "GitKite",
+        "icon": "$(history)"
+      },
+      {
+        "command": "branchdesk.compareFile",
+        "title": "%command.compareFile%",
+        "category": "GitKite",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "branchdesk.fetchRepos",
+        "title": "%command.fetchRepos%",
+        "category": "GitKite",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "branchdesk.worktrees",
+        "title": "%command.worktrees%",
+        "category": "GitKite",
+        "icon": "$(repo)"
+      },
+      {
+        "command": "branchdesk.backups",
+        "title": "%command.backups%",
+        "category": "GitKite",
+        "icon": "$(history)"
+      },
+      {
+        "command": "branchdesk.rebase",
+        "title": "%command.rebase%",
+        "category": "GitKite",
+        "icon": "$(git-merge)"
+      },
+      {
+        "command": "branchdesk.reset",
+        "title": "%command.reset%",
+        "category": "GitKite",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "branchdesk.shortcuts",
+        "title": "%command.shortcuts%",
+        "category": "GitKite",
+        "icon": "$(keyboard)"
+      },
+      {
+        "command": "branchdesk.openGuide",
+        "title": "%command.openGuide%",
+        "category": "GitKite",
+        "icon": "$(book)"
+      },
+      {
+        "command": "branchdesk.searchSelection",
+        "title": "%command.searchSelection%",
+        "category": "GitKite",
+        "icon": "$(search)"
+      }
+    ],
+    "menus": {
+      "editor/title/context": [
+        {
+          "command": "branchdesk.fileLog",
+          "when": "resourceScheme == file || resourceScheme == branchdesk",
+          "group": "9_branchdesk@1"
+        },
+        {
+          "command": "branchdesk.compareFile",
+          "when": "resourceScheme == file && !explorerResourceIsFolder",
+          "group": "9_branchdesk@5"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "branchdesk.fileLog",
+          "when": "resourceScheme == file",
+          "group": "5_cutcopypaste@10"
+        },
+        {
+          "command": "branchdesk.compareFile",
+          "when": "resourceScheme == file && !explorerResourceIsFolder",
+          "group": "5_cutcopypaste@11"
+        }
+      ],
+      "scm/title": [
+        {
+          "command": "branchdesk.showLog",
+          "when": "scmProvider == git",
+          "group": "navigation@5"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "branchdesk.fileLog",
+          "when": "resourceScheme == file || resourceScheme == branchdesk",
+          "group": "9_branchdesk@1"
+        },
+        {
+          "command": "branchdesk.blameDetails",
+          "when": "resourceScheme == file || resourceScheme == branchdesk",
+          "group": "9_branchdesk@2"
+        },
+        {
+          "command": "branchdesk.toggleBlame",
+          "when": "resourceScheme == file || resourceScheme == branchdesk",
+          "group": "9_branchdesk@3"
+        },
+        {
+          "command": "branchdesk.selectionLog",
+          "when": "resourceScheme == file || resourceScheme == branchdesk",
+          "group": "9_branchdesk@4"
+        },
+        {
+          "command": "branchdesk.compareFile",
+          "when": "resourceScheme == file && !explorerResourceIsFolder",
+          "group": "9_branchdesk@5"
+        },
+        {
+          "command": "branchdesk.searchSelection",
+          "when": "editorHasSelection && (resourceScheme == file || resourceScheme == branchdesk)",
+          "group": "9_branchdesk@6"
+        }
+      ],
+      "scm/resourceState/context": [
+        {
+          "command": "branchdesk.resolveConflict",
+          "when": "scmProvider == git && scmResourceGroup == merge",
+          "group": "inline@3"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "GitKite",
+      "properties": {
+        "branchdesk.darkPanelTheme": {
+          "type": "string",
+          "enum": ["palenight", "vscode"],
+          "enumItemLabels": ["%config.darkPanelTheme.palenight%", "%config.darkPanelTheme.vscode%"],
+          "default": "palenight",
+          "scope": "window",
+          "description": "%config.darkPanelTheme%"
+        },
+        "branchdesk.branchIcon": {
+          "type": "string",
+          "enum": ["classic", "fork", "label", "original"],
+          "enumItemLabels": ["%config.branchIcon.classic%", "%config.branchIcon.fork%", "%config.branchIcon.label%", "%config.branchIcon.original%"],
+          "default": "classic",
+          "scope": "application",
+          "description": "%config.branchIcon%"
+        },
+        "branchdesk.inlineBlame": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "%config.inlineBlame%"
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "branchdesk.showLog",
+        "key": "ctrl+alt+g l",
+        "when": "isWorkspaceTrusted && workspaceFolderCount > 0"
+      },
+      {
+        "command": "branchdesk.showCommit",
+        "key": "ctrl+alt+g c",
+        "when": "isWorkspaceTrusted && workspaceFolderCount > 0"
+      },
+      {
+        "command": "branchdesk.branches",
+        "key": "ctrl+alt+g b",
+        "when": "isWorkspaceTrusted && workspaceFolderCount > 0"
+      },
+      {
+        "command": "branchdesk.compare",
+        "key": "ctrl+alt+g d",
+        "when": "isWorkspaceTrusted && workspaceFolderCount > 0"
+      },
+      {
+        "command": "branchdesk.fileLog",
+        "key": "ctrl+alt+g h",
+        "when": "isWorkspaceTrusted && workspaceFolderCount > 0 && editorTextFocus"
+      },
+      {
+        "command": "branchdesk.selectionLog",
+        "key": "ctrl+alt+g s",
+        "when": "isWorkspaceTrusted && workspaceFolderCount > 0 && editorTextFocus"
+      },
+      {
+        "command": "branchdesk.compareFile",
+        "key": "ctrl+alt+g f",
+        "when": "isWorkspaceTrusted && workspaceFolderCount > 0 && editorTextFocus"
+      },
+      {
+        "command": "branchdesk.pickRepo",
+        "key": "ctrl+alt+g r",
+        "when": "isWorkspaceTrusted && workspaceFolderCount > 0"
+      },
+      {
+        "command": "branchdesk.worktrees",
+        "key": "ctrl+alt+g w",
+        "when": "isWorkspaceTrusted && workspaceFolderCount > 0"
+      },
+      {
+        "command": "branchdesk.previousBranch",
+        "key": "ctrl+alt+g left",
+        "when": "isWorkspaceTrusted && workspaceFolderCount > 0"
+      },
+      {
+        "command": "branchdesk.push",
+        "key": "ctrl+alt+g p",
+        "when": "isWorkspaceTrusted && workspaceFolderCount > 0"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/*.cjs",
+    "check": "tsc --noEmit",
+    "build": "node build.mjs",
+    "package": "npm run check && npm run build && vsce package --no-dependencies --allow-missing-repository -o ../gitkite.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "20.17.30",
+    "@types/vscode": "1.96.0",
+    "@types/react": "18.3.20",
+    "@types/react-dom": "18.3.6",
+    "typescript": "5.9.3",
+    "esbuild": "0.28.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "lucide-react": "0.468.0"
+  }
+}

@@ -1,0 +1,57 @@
+.wt-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
+.wt-panel .toolbar strong { margin-left: 7px; font-weight: 600; white-space: nowrap; }
+.wt-panel .toolbar small { margin-right: 9px; }
+.wt-search { width: clamp(130px,21vw,300px); flex: none; }
+.wt-table { min-width: 630px; }
+.wt-grid {
+  display: grid;
+  grid-template-columns: minmax(105px,1.1fr) minmax(135px,2fr) 9ch minmax(110px,.85fr) 134px;
+  gap: 11px;
+  align-items: center;
+  padding: 0 12px;
+  height: calc(var(--line) + 3px);
+}
+.wt-columns {
+  position: sticky;
+  top: 0;
+  color: var(--muted);
+  font-size: var(--small);
+  background: var(--vscode-panel-background);
+  border-bottom: 1px solid var(--border);
+  z-index: 1;
+}
+.wt-label, .wt-actions, .wt-location, .wt-create, .wt-create label, .wt-message {
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+}
+.wt-row:hover { background: var(--hover); }
+.wt-row.wt-selected { background: var(--vscode-list-inactiveSelectionBackground); color: var(--vscode-list-inactiveSelectionForeground); }
+.wt-row code, .wt-location { color: var(--muted); }
+.wt-location .clip { direction: rtl; text-align: left; user-select: text; }
+.wt-location button { opacity: 0; }
+.wt-row:is(:hover,:focus-within) .wt-location button { opacity: 1; }
+.wt-label svg { color: var(--vscode-charts-blue,var(--accent)); }
+.wt-row .wt-current { color: var(--vscode-gitDecoration-addedResourceForeground,var(--accent)); }
+.wt-actions { gap: 3px; }
+.wt-actions button:hover:enabled { color: var(--accent); }
+.wt-actions .wt-remove:hover:enabled, .wt-error { color: var(--vscode-errorForeground); }
+.wt-warning { color: var(--vscode-editorWarning-foreground); }
+.wt-create, .wt-message { padding: 6px 12px; border-bottom: 1px solid var(--border); }
+.wt-message { justify-content: space-between; overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; }
+.wt-create { flex-wrap: wrap; gap: 6px 10px; }
+.wt-create label { white-space: nowrap; }
+.wt-create label:first-child select { width:112px; }
+.wt-create:lang(en) label:first-child select { width: 12em; }
+.wt-create .wt-actions { display:flex; }
+.wt-create input, .wt-create select {
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border, transparent);
+  border-radius: 3px;
+  height: var(--line);
+  padding: 1px 6px;
+  min-width: 0;
+}
+.wt-create .wt-ref { width: clamp(150px,22vw,310px); }
+.wt-create input { width: clamp(136px,16vw,220px); }
+.wt-panel .wt-primary { padding: 0 10px; color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
+.wt-panel .wt-primary:hover:enabled { background: var(--vscode-button-hoverBackground); }
