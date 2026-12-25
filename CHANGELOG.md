@@ -1,7 +1,10 @@
 # GitKite changelog
 
-## Unreleased
+## [0.6.2](https://github.com/virtuosyo/gitkite/tree/v0.6.2)
 
+- Removed the extra background and padding that VS Code added to commit hashes. Refined scrollbars, search fields, and file status colors.
+- Displayed branches, remote branches, and tags separately in the log. Hover over a label to see the full list on narrow screens.
+- Adjusted the default panel sizes and fixed the file list divider. Double-click a divider to restore its default size.
 - Added Marketplace installation links and illustrated guides in English and Simplified Chinese.
 - Linked the extension manifest to the source repository and issue tracker.
 - Licensed GitKite under MIT and included the license in the VSIX.
