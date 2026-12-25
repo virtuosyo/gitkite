@@ -1,4 +1,6 @@
 body {
+  background: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  color: var(--vscode-sideBar-foreground, var(--vscode-foreground));
   --muted: var(--vscode-descriptionForeground);
   --separator: var(--vscode-sideBarSectionHeader-border, var(--vscode-panel-border));
   --hover: var(--vscode-toolbar-hoverBackground, color-mix(in srgb, var(--vscode-foreground) 8%, transparent));
@@ -94,10 +96,17 @@ header span, .name, .directory, .block code {
 .empty button { color: var(--vscode-textLink-foreground); margin-right: 10px; }
 .file-line, .block { gap: 6px; padding-right: 6px; min-height: 27px; }
 .changes [data-checked=true] { box-shadow: inset 2px 0 var(--vscode-focusBorder); }
-.file-line[data-current=true] { background: var(--vscode-list-inactiveSelectionBackground); }
-.file-line:hover, .block:hover { background: var(--vscode-list-hoverBackground, var(--hover)); }
+.file-line[data-current=true] {
+  background: var(--vscode-list-inactiveSelectionBackground);
+  color: var(--vscode-list-inactiveSelectionForeground, inherit);
+}
+.file-line:hover, .block:hover {
+  background: var(--vscode-list-hoverBackground, var(--hover));
+  color: var(--vscode-list-hoverForeground, inherit);
+}
 .changes :is(.file-line,.block):has(:focus-visible) {
   background: var(--vscode-list-focusBackground, var(--vscode-list-inactiveSelectionBackground));
+  color: var(--vscode-list-focusForeground, var(--vscode-list-inactiveSelectionForeground, inherit));
 }
 .disclosure { width: 18px; flex: none; padding-left: 4px; }
 .filename, .block button { flex: 1; min-width: 0; text-align: left; min-height: 27px; }

@@ -341,9 +341,9 @@
       "properties": {
         "branchdesk.darkPanelTheme": {
           "type": "string",
-          "enum": ["palenight", "vscode"],
-          "enumItemLabels": ["%config.darkPanelTheme.palenight%", "%config.darkPanelTheme.vscode%"],
-          "default": "palenight",
+          "enum": ["vscode", "palenight"],
+          "enumItemLabels": ["%config.darkPanelTheme.vscode%", "%config.darkPanelTheme.palenight%"],
+          "default": "vscode",
           "scope": "window",
           "description": "%config.darkPanelTheme%"
         },

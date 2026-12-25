@@ -1,4 +1,5 @@
 body {
+  background: var(--vscode-panel-background, var(--vscode-editor-background));
   --muted: var(--vscode-descriptionForeground);
   --border: var(--vscode-panel-border, var(--vscode-editorWidget-border));
   --hover: var(--vscode-list-hoverBackground,color-mix(in srgb,var(--vscode-foreground) 9%,transparent));
@@ -6,8 +7,6 @@ body {
   --small: max(11px, calc(var(--vscode-font-size) - 1px));
   --line: 26px;
 }
-body { background: var(--vscode-panel-background); }
-body.vscode-dark, body.vscode-high-contrast { color-scheme: dark; }
 svg.lucide { width: 15px; height: 15px; stroke-width: 1.7; flex: none; }
 button, .bar, .toolbar, .field, .file, .branch-row, .badge, .compare-heading, .tab, .tabs, .metadata, .operation, .notice, .empty {
   display: flex;

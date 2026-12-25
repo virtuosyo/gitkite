@@ -43,8 +43,8 @@ type Target = { repo: string, ref?: string, compare?: string, path?: string, dir
 type Rpc = (method: string, params: any) => Promise<unknown>
 const message = (error: unknown) => error instanceof Error ? error.message : String(error)
 const focus = (view: string) => vscode.commands.executeCommand('branchdesk.' + view + '.focus')
-const panelTheme = () => vscode.workspace.getConfiguration('branchdesk').get<string>('darkPanelTheme') === 'vscode'
-  ? 'vscode' : 'palenight'
+const panelTheme = () => vscode.workspace.getConfiguration('branchdesk').get<string>('darkPanelTheme') === 'palenight'
+  ? 'palenight' : 'vscode'
 function branchIcon() {
   const style = vscode.workspace.getConfiguration('branchdesk').get('branchIcon')
   return isBranchStyle(style) ? style : defaultBranchStyle
@@ -68,6 +68,7 @@ class View implements vscode.WebviewViewProvider {
     const sub = webview.onDidReceiveMessage(async ({ id, method, params }) => {
       if (method === 'ready') {
         this.ready = true
+        this.syncTheme()
         this.sendTarget()
       }
       try {

@@ -201,7 +201,7 @@ Press **Ctrl+Alt+G** (**Control+Option+G** on macOS), release the keys, then pre
 
 ## Appearance
 
-Search for **GitKite** in Settings. **Dark Panel Theme** defaults to Palenight. Choose **Follow VS Code** to match the editor. Light and high contrast modes always follow VS Code.
+The Commit sidebar and Git Log follow your VS Code color theme by default and update when you switch themes. To use the blue-gray Palenight palette in dark mode, search for `branchdesk.darkPanelTheme` in Settings and select **Palenight**. Light and high contrast themes always use VS Code colors.
 
 Choose **Branch View Options → Branch Icon…** in Git Log to change the local branch icon in both panels. A green dot marks the current branch and a gold star marks favorites.
 

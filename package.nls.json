@@ -35,7 +35,7 @@
   "command.searchSelection": "Find Commits That Added or Removed Selected Code",
   "config.darkPanelTheme.palenight": "Palenight · Blue-gray and purple",
   "config.darkPanelTheme.vscode": "Follow VS Code",
-  "config.darkPanelTheme": "Color scheme for the Commit sidebar and Git Log in dark mode. Light and high contrast modes always follow VS Code.",
+  "config.darkPanelTheme": "The Commit sidebar and Git Log follow your VS Code color theme by default. Choose Palenight to use its palette in dark mode. Light and high contrast themes always use VS Code colors.",
   "config.branchIcon.classic": "Classic three nodes",
   "config.branchIcon.fork": "Two-way fork",
   "config.branchIcon.label": "Angled tag",

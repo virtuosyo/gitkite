@@ -6,6 +6,7 @@ html[data-branchdesk-theme="palenight"] body.vscode-dark:not(.vscode-high-contra
   --vscode-panel-background: var(--vscode-sideBar-background);
   --vscode-editor-background: var(--vscode-panel-background);
   --vscode-foreground: #e4e8f6;
+  --vscode-sideBar-foreground: var(--vscode-foreground);
   --vscode-descriptionForeground: #a1a6c2;
   --vscode-editor-foreground: var(--vscode-foreground);
   --vscode-editorLineNumber-foreground: var(--vscode-descriptionForeground);
@@ -46,11 +47,13 @@ html[data-branchdesk-theme="palenight"] body.vscode-dark:not(.vscode-high-contra
   --vscode-toolbar-hoverBackground: #e4e8f614;
   --vscode-toolbar-activeBackground: #e4e8f626;
   --vscode-list-hoverBackground: #3b425b;
+  --vscode-list-hoverForeground: var(--vscode-foreground);
   --vscode-list-activeSelectionBackground: #534683;
   --vscode-list-activeSelectionForeground: white;
   --vscode-list-inactiveSelectionBackground: #414464;
   --vscode-list-inactiveSelectionForeground: var(--vscode-foreground);
   --vscode-list-focusBackground: var(--vscode-list-inactiveSelectionBackground);
+  --vscode-list-focusForeground: var(--vscode-foreground);
   --vscode-list-highlightForeground: var(--vscode-textLink-foreground);
   --vscode-editor-selectionBackground: var(--vscode-list-activeSelectionBackground);
   --vscode-editor-inactiveSelectionBackground: var(--vscode-list-inactiveSelectionBackground);

@@ -5,10 +5,12 @@ html { scrollbar-color: auto; }
 code { color: inherit; background: transparent; padding: 0; border-radius: 0; }
 body {
   color: var(--vscode-foreground);
-  background: var(--vscode-sideBar-background);
+  background: var(--vscode-editor-background);
   font: var(--vscode-font-size)/1.45 var(--vscode-font-family);
   overflow: hidden;
 }
+body.vscode-dark, body.vscode-high-contrast { color-scheme: dark; }
+body.vscode-light, body.vscode-high-contrast-light { color-scheme: light; }
 input, select, textarea, button { font: inherit; color: inherit; }
 button { background: none; border: none; padding: 0; cursor: pointer; }
 button:disabled { opacity: .45; cursor: default; }

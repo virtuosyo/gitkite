@@ -35,7 +35,7 @@
   "command.searchSelection": "查找增删所选代码的提交",
   "config.darkPanelTheme.palenight": "Palenight · 蓝灰与紫色",
   "config.darkPanelTheme.vscode": "跟随 VS Code",
-  "config.darkPanelTheme": "深色模式下提交侧栏和 Git 日志的配色。浅色与高对比度模式始终跟随 VS Code。",
+  "config.darkPanelTheme": "提交侧栏和 Git 日志默认跟随 VS Code 的颜色主题。可选择 Palenight 作为深色模式下的配色。浅色和高对比度模式始终跟随 VS Code。",
   "config.branchIcon.classic": "经典三节点",
   "config.branchIcon.fork": "双向分叉",
   "config.branchIcon.label": "斜角标签",
