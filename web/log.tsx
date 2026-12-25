@@ -278,7 +278,7 @@ function CommitList({actions,tab,direction,selection,select,epoch}:ListProps) {
             <span className="subject clip">{row.subject || t('(无提交说明)', '(No commit message)')}</span>
             {!!row.refs.length && <CommitRefs names={row.refs} refs={refsByHash.get(row.hash)}/>}
             <span className="author clip">{row.author}</span>
-            <time>{fmt(row.date).slice(5)}</time><CopyHash hash={row.hash} fail={fail}/>
+            <time>{fmt(row.date)}</time><CopyHash hash={row.hash} fail={fail}/>
           </div>
         })}
       </div>

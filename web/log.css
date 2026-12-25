@@ -140,7 +140,7 @@ svg.lucide-cherry { width: 16px; height: 16px; stroke-width: 2; }
 .hash .lucide-copy, .hash:hover code { display:none; }
 .hash:hover .lucide-copy { display:block; }
 .hash .lucide-check { color: var(--vscode-charts-green,var(--accent)); }
-.commit-row time { font-variant-numeric: tabular-nums; flex: 0 0 85px; }
+.commit-row time { font-variant-numeric: tabular-nums; flex: none; }
 .commit-refs { display: flex; align-items: center; min-width: 0; max-width: min(30%, 320px); gap: 4px; }
 .commit-refs .compact-count { display: none; }
 .badge {
