@@ -1,5 +1,10 @@
 # GitKite changelog
 
+## [0.6.3](https://github.com/virtuosyo/gitkite/tree/v0.6.3)
+
+- The Commit sidebar and Git Log now follow your VS Code color theme by default and update when you switch themes. Palenight remains available as an option for dark themes.
+- Commit dates in the Git Log now include the four-digit year, making it easier to distinguish commits from different years.
+
 ## [0.6.2](https://github.com/virtuosyo/gitkite/tree/v0.6.2)
 
 - Removed the extra background and padding that VS Code added to commit hashes. Refined scrollbars, search fields, and file status colors.
