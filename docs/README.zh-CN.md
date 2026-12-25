@@ -236,3 +236,9 @@ npm run build
 首次打包前，运行 `npm install -g @vscode/vsce@3.9.1` 安装命令行工具。执行 `npm run package` 会检查类型、构建插件及两个面板，并在上一级目录生成 `gitkite.vsix`。
 
 遇到问题时，请在 [GitHub Issues](https://github.com/virtuosyo/gitkite/issues/new/choose) 中提供 GitKite、VS Code 和 Git 的版本，以及能复现问题的最简步骤。请使用示例数据，隐去私人路径、远程仓库地址和凭据。
+
+## 开源协议
+
+GitKite 采用 [MIT 许可证](https://github.com/virtuosyo/gitkite/blob/main/LICENSE)。版权所有 © 2026 virtuosyo。
+
+随插件分发的依赖保留各自的[许可证和版权声明](https://github.com/virtuosyo/gitkite/blob/main/THIRD_PARTY_NOTICES.txt)。

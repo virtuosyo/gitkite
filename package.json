@@ -25,7 +25,7 @@
     "worktrees"
   ],
   "version": "0.6.1",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "vscode": "^1.96.0"
   },

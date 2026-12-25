@@ -45,3 +45,5 @@ jobs:
           for file in dist/extension.js dist/{log,commit}.{js,css} package.nls{,.zh}.json media/{gitkite.png,branch.svg} readme.md docs/README.zh-CN.md changelog.md THIRD_PARTY_NOTICES.txt; do
             grep -Fx "extension/$file" "$RUNNER_TEMP/files" || { echo "Missing $file"; exit 1; }
           done
+          unzip -p ../gitkite.vsix extension/LICENSE.txt | cmp - LICENSE
+          unzip -p ../gitkite.vsix extension/THIRD_PARTY_NOTICES.txt | cmp - THIRD_PARTY_NOTICES.txt

@@ -221,3 +221,9 @@ The tests use temporary Git repositories. Press **F5** in VS Code to start the E
 To build a local installer, run `npm install -g @vscode/vsce@3.9.1` once, then `npm run package`. This checks types, builds both panels and the extension host, and writes `../gitkite.vsix`. Choose **Extensions → … → Install from VSIX…** to install it.
 
 For bug reports, include the GitKite, VS Code, and Git versions, plus the smallest example that reproduces the problem. [Open an issue](https://github.com/virtuosyo/gitkite/issues/new/choose) with sample data and remove private paths, remotes, and credentials.
+
+## License
+
+GitKite is available under the [MIT License](https://github.com/virtuosyo/gitkite/blob/main/LICENSE). Copyright © 2026 virtuosyo.
+
+Bundled dependencies retain their [own licenses and copyright notices](https://github.com/virtuosyo/gitkite/blob/main/THIRD_PARTY_NOTICES.txt).

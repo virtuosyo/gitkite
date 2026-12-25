@@ -4,6 +4,7 @@
 
 - Added Marketplace installation links and illustrated guides in English and Simplified Chinese.
 - Linked the extension manifest to the source repository and issue tracker.
+- Licensed GitKite under MIT and included the license in the VSIX.
 
 ## [0.6.1](https://github.com/virtuosyo/gitkite/tree/v0.6.1)
 
