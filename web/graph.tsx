@@ -1,5 +1,5 @@
 import { t } from '../src/i18n'
-import {createContext, memo, useContext, useLayoutEffect, type ReactNode, type RefObject} from 'react';
+import {memo, useLayoutEffect, type ReactNode, type RefObject} from 'react';
 import type {Commit} from '../src/types';
 import './graph.css';
 
@@ -12,26 +12,9 @@ const colors = [
   'var(--vscode-charts-yellow, #d0ac46)',
 ];
 const maxLanes = 14;
-const height = 26;
-const mid = height / 2;
-
-export const AuthorImages = createContext<ReadonlyMap<string, string>>(new Map());
-export const authorKey = (commit: Commit) => (commit.email || '') + '\0' + commit.author;
-
-function Avatar({commit, radius}: {commit: Commit, radius: number}) {
-  const key = authorKey(commit);
-  const image = useContext(AuthorImages).get(key);
-  let color = 0;
-  for (const char of key) color = (color * 31 + char.charCodeAt(0)) >>> 0;
-  const letter = Array.from(commit.author.trim())[0]?.toUpperCase() || '?';
-  return <g className="graph-avatar">
-    <title>{commit.author}</title>
-    <circle r={radius} fill={`hsl(${color % 360} 44% 34%)`}/>
-    <text y=".35em" textAnchor="middle" fontSize={radius * 1.3} fontWeight={600} fill="white">{letter}</text>
-    {image && <image href={image} x={-radius} y={-radius} width={2*radius} height={2*radius}
-      preserveAspectRatio="xMidYMid slice" style={{clipPath:'circle(50%) fill-box'}}/>}
-  </g>;
-}
+export const rowHeight = 28;
+const mid = rowHeight / 2;
+const bend = mid + mid / 2;
 
 type Lane = {parent: number; color: string};
 type Edge = {from: number; to: number; track: Lane};
@@ -59,38 +42,36 @@ function nextColor(active: Lane[]) {
 }
 
 // Build SVG paths only for rows mounted by the virtualized log.
-const GraphCell = memo(function GraphCell({row, width, pitch, more, commit}: {
-  row: Row; width: number; pitch: number; more: boolean; commit: Commit;
+const GraphCell = memo(function GraphCell({row, width, pitch, more}: {
+  row: Row; width: number; pitch: number; more: boolean;
 }) {
   const x = (lane: number) => 15 + lane * pitch;
   const center = x(row.lane);
-  const radius = Math.min(8, pitch / 2 - 2);
   const omitted = row.omitted > 0;
   const stub = row.edges.some(edge => edge.from === row.lane) ? pitch * 0.45 : 0;
   const description = (row.head ? 'HEAD · ' : '') + (row.merge ? t('合并提交', 'Merge commit') : t('提交', 'Commit')) +
     (omitted ? t('，{0} 条父线在当前视图中截断', row.omitted === 1 ? ', 1 parent link truncated in this view' : ', {0} parent links truncated in this view', row.omitted) : '');
-  return <svg className="commit-graph" data-index={row.index} width={width} height={height}
-    viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none"
+  return <svg className="commit-graph" data-index={row.index} width={width} height={rowHeight}
+    viewBox={`0 0 ${width} ${rowHeight}`} preserveAspectRatio="none"
     aria-label={description} role="img">
     <title>{description}</title>
     <g className="graph-links" fill="none" strokeWidth={1.8}>
       {row.incoming && <path data-target={row.index} stroke={row.color} d={`M${center} 0V${mid}`}/>}
       {row.edges.map(({from, to, track}, index) => {
         const start = from === row.lane ? mid : 0;
-        const tail = from === to ? 'V26' : `V13C${x(from)} 20 ${x(to)} 19 ${x(to)} 26`;
+        const tail = from === to ? `V${rowHeight}` : `V${mid}C${x(from)} ${bend} ${x(to)} ${bend} ${x(to)} ${rowHeight}`;
         return <path key={index} data-target={track.parent} data-outgoing={from===row.lane ? '' : undefined}
           stroke={track.color} d={`M${x(from)} ${start}${tail}`}/>;
       })}
       {omitted && <path stroke={row.color} strokeDasharray="2 2" opacity={0.8}
-        d={`M${center} 13l${stub} 6v${more ? 7 : 4}`}/>}
+        d={`M${center} ${mid}l${stub} ${mid / 2}V${more ? rowHeight : rowHeight - 3}`}/>}
     </g>
     <g className="graph-node" transform={`translate(${center} ${mid})`} color={row.color}>
-      <circle className="graph-halo" r={radius + (row.head ? 4 : 2.5)} fill="none"/>
-      {row.head && <circle className="graph-head" r={radius + 2.5} fill="none" stroke="currentColor" strokeWidth={1.6}/>}
-      <circle className="graph-dot" r={radius + .8} fill="currentColor"/>
-      <Avatar commit={commit} radius={radius - .7}/>
-      {row.merge && <path className="graph-merge" transform={`translate(${radius - 1} ${radius - 1})`}
-        d="M0 -4 4 0 0 4 -4 0Z" stroke="currentColor" strokeWidth={1.6}/>}
+      <circle r={Math.min(8,pitch-1)} fill="transparent"/>
+      <circle className="graph-halo" r={row.head ? 9 : 7} fill="none"/>
+      {row.head && <circle className="graph-head" r={6.5} fill="none" stroke="currentColor" strokeWidth={1.6}/>}
+      {row.merge ? <circle className="graph-merge" r={3.7} stroke="currentColor" strokeWidth={2.2}/>
+        : <circle className="graph-dot" r={3.8} fill="currentColor"/>}
     </g>
   </svg>;
 });
@@ -143,10 +124,10 @@ export function graphRows(commits: Commit[], more: boolean, head?: string): Grap
     return {index, lane, color, incoming: incoming >= 0, edges, parents:outgoing.map(track=>track.parent),
       head:commit.hash===head, merge:commit.parents.length > 1, omitted};
   });
-  const pitch = Math.min(22, 168 / Math.max(1, widest));
+  const pitch = Math.min(14, 120 / Math.max(1, widest));
   const width = Math.ceil(30 + widest * pitch);
   const rows = layout.map((row, index) =>
-    <GraphCell key={commits[index].hash} row={row} width={width} pitch={pitch} more={more} commit={commits[index]}/>);
+    <GraphCell key={commits[index].hash} row={row} width={width} pitch={pitch} more={more}/>);
   return {width, rows, positions, parents:layout.map(row=>row.parents)};
 }
 

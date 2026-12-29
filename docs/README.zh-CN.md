@@ -1,6 +1,6 @@
 # GitKite · Git 工作台
 
-[从 VS Code Marketplace 安装](https://marketplace.visualstudio.com/items?itemName=GitKite.gitkite) · [English](https://github.com/virtuosyo/gitkite#readme)
+[从 VS Code Marketplace 安装](https://marketplace.visualstudio.com/items?itemName=GitKite.gitkite) · [更新日志](https://github.com/virtuosyo/gitkite/blob/main/CHANGELOG.md) · [English](https://github.com/virtuosyo/gitkite#readme)
 
 在 VS Code 底部的「Git 日志」面板浏览提交图、比较分支和追溯代码。在「提交」侧栏按任务整理改动，选中几行就能单独提交。完整差异和三方合并在 VS Code 原生编辑器中打开。
 
@@ -20,11 +20,11 @@
 
 ## 查看提交图
 
-保存文件或切回 VS Code 时，日志会保留已加载的分页、滚动位置和选中的提交。与工作区的比较仍会更新。
+滚动到提交列表底部时，GitKite 会自动加载更早的提交。保存文件或切回 VS Code 时，日志会保留已加载的记录、滚动位置和选中的提交。与工作区的比较仍会更新。
 
-**查看时间。** 列表默认显示「昨天」「前天」「5 个月前」等相对时间。悬停在日期上或用键盘聚焦提交行，可查看作者提交时的完整本地时间和时区。将 `branchdesk.logDateFormat` 设为 `absolute`，列表就会一直显示年月日和时分。
+**查看时间。** 日期和作者排在提交图左侧。今天的提交显示「刚刚」「3 小时前」等，前六天显示「昨天 19:25」「3 天前 10:00」等，更早的显示完整日期和时分，如「2026/12/22 15:29」。悬停在日期上或用键盘聚焦提交行，可查看完整的本地时间和时区。将 `branchdesk.logDateFormat` 设为 `absolute`，列表就会一直显示年月日和时分。
 
-**识别作者。** 对于远程跟踪分支中已有的提交，GitKite 会按可见行用仓库路径和提交哈希向 GitHub.com 或 GitLab.com 查询关联账号，在内存中缓存头像。查询不会发送作者邮箱或登录凭据。离线、私有仓库或账号未关联时，可能显示本地生成的首字母头像。关闭 `branchdesk.remoteAvatars` 可停止头像请求，只用本地头像。
+**查看节点。** 实心点表示普通提交，空心圈表示合并提交，外圈标出 HEAD。
 
 **打开远程提交。** 右键一条提交，选择「在浏览器中打开远程提交」，即可用系统默认浏览器查看该条提交。支持 GitHub 和 GitLab 的 HTTPS、SSH 地址及 GitLab 子组。多个远程仓库匹配时可自行选择。若本地远程跟踪分支尚未包含该条提交，打开前会提示确认。
 
@@ -214,6 +214,8 @@ GitKite 跟随 VS Code 的显示语言。中文环境使用简体中文，其他
 ### 调整面板配色和分支图标
 
 提交侧栏和 Git 日志默认跟随 VS Code 的颜色主题，切换主题时会同步更新。如果喜欢深色模式下的蓝灰底色和紫色选中态，可在设置中搜索 `branchdesk.darkPanelTheme`，选择「Palenight」。浅色和高对比度模式始终使用 VS Code 主题配色。
+
+更改列表使用 VS Code 的文件图标主题。GitKite 优先匹配 `package.json` 这样的完整文件名，再按从长到短的顺序匹配 `.d.ts`、`.ts` 等后缀。主题不可用时显示内置图标。右侧的字母表示 Git 状态。
 
 在 Palenight 配色下，红色樱桃代表优选，蓝色用于提取和更新，绿色用于新建和推送，紫色用于比较，琥珀色用于撤销和回滚。
 

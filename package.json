@@ -24,7 +24,7 @@
     "rebase",
     "worktrees"
   ],
-  "version": "0.6.5",
+  "version": "1.0.0",
   "license": "MIT",
   "engines": {
     "vscode": "^1.96.0"
@@ -342,15 +342,10 @@
         "branchdesk.logDateFormat": {
           "type": "string",
           "enum": ["relative", "absolute"],
+          "enumItemLabels": ["%config.logDateFormat.relative%", "%config.logDateFormat.absolute%"],
           "default": "relative",
           "scope": "window",
           "description": "%config.logDateFormat%"
-        },
-        "branchdesk.remoteAvatars": {
-          "type": "boolean",
-          "default": true,
-          "scope": "application",
-          "description": "%config.remoteAvatars%"
         },
         "branchdesk.darkPanelTheme": {
           "type": "string",
@@ -448,6 +443,7 @@
     "@types/react-dom": "18.3.6",
     "typescript": "5.9.3",
     "esbuild": "0.28.0",
+    "jsonc-parser": "3.3.1",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "lucide-react": "0.468.0"

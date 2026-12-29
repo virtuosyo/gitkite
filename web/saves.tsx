@@ -1,8 +1,9 @@
 import {t, locale} from '../src/i18n'
 import {BranchIcon} from './branchIcon'
+import {FileIcon} from './fileIcon'
 import {useEffect, useState} from 'react';
 import {
-  ArchiveRestore, ChevronDown, ChevronRight, FileCode2, LoaderCircle,
+  ArchiveRestore, ChevronDown, ChevronRight, LoaderCircle,
   Pencil, Plus, RotateCcw, Trash2,
 } from 'lucide-react';
 import type {Changes, RevisionFile} from '../src/types';
@@ -66,10 +67,10 @@ function SaveFiles({repo, kind, item, deleted, onError}: {
         onKeyDown={event => {
           if (event.key === 'Enter') { event.preventDefault(); preview(file, true); }
         }}>
-        <FileCode2 className={color}/>
+        <FileIcon path={file.path}/>
         <span className="name">{file.path.slice(slash + 1)}</span>
         {slash > 0 && <span className="directory">{file.path.slice(0, slash)}</span>}
-        <span className="code">{file.status}</span>
+        <span className={'code ' + color}>{file.status}</span>
       </button>;
     })}
   </div>;

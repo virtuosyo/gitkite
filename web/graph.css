@@ -1,4 +1,4 @@
-.commit-graph { display: block; flex: none; height: var(--line,26px); }
+.commit-graph { display: block; flex: none; }
 .commit-graph .graph-links { pointer-events: none; }
 .commit-graph .graph-node { cursor: pointer; }
 .commit-graph .graph-merge { fill: var(--vscode-panel-background,var(--vscode-editor-background)); }
@@ -18,7 +18,8 @@
   opacity: 1;
   stroke-width: 1.8;
 }
-.commit-graph[data-graph-focus="self"] .graph-merge { stroke-width: 2; }
+.commit-graph[data-graph-focus="self"] .graph-dot { r: 4.45px; }
+.commit-graph[data-graph-focus="self"] .graph-merge { stroke-width: 2.6; }
 .commit-row.active .commit-graph[data-graph-focus="self"] .graph-halo { stroke: var(--vscode-list-activeSelectionForeground); }
 
 :is(.vscode-high-contrast,.vscode-high-contrast-light) .commits[data-graph-hover] {

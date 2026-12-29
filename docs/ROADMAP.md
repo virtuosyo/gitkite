@@ -1,6 +1,11 @@
 # GitKite roadmap
 
-The work planned for 0.6.4 and 0.6.5 ships together in 0.6.5. Later versions are targets.
+## 1.0.0 · Git Log and file icons
+
+- [x] Move dates and authors to the left of the graph. Show elapsed time today, include the time for the previous six days and show a full date and time for older commits.
+- [x] Load older commits on scroll and offer a retry when loading fails.
+- [x] Restore graph nodes in place of avatars, remove avatar requests and increase row height to 28 px.
+- [x] Match changed files to the VS Code file icon theme and provide built-in fallback icons.
 
 ## 0.6.5 · Git Log and Commit sidebar
 
@@ -20,12 +25,12 @@ The work planned for 0.6.4 and 0.6.5 ships together in 0.6.5. Later versions are
 - [x] Add “Open Remote Commit in Browser” (在浏览器中打开远程提交) to the context menu of a Git Log commit. Open the hosting provider’s page for the right-clicked commit’s full hash in the system default browser. Support GitHub and GitLab remotes configured over HTTPS or SSH. If several remotes could apply, let the user choose by name and repository path.
 - [x] Verify by right-clicking an older commit while a different row is selected and by opening a commit in a GitLab subgroup. For a commit that only exists locally, explain that it may need to be pushed. If the repository has no supported remote, explain why the action is unavailable.
 
-## 0.7.0 · Update and rebase with local changes
+## Planned · Update and rebase with local changes
 
 - [ ] Offer to shelve tracked changes before updating a branch and restore them when the update or rebase finishes. Show the Git commands used and distinguish conflicts during rebase from conflicts while restoring the shelf.
 - [ ] Exercise success, abort, both conflict stages and editor restart with a partially staged file. Users can locate the backup, preserve staged and unstaged work, and resume without applying a shelf twice.
 
-## 0.8.0 · Shelve a changelist within a file
+## Planned · Shelve a changelist within a file
 
 - [ ] Support shelving individual text hunks from the active changelist. With a feature and a fix in the same file, shelve the feature, commit the fix, then restore the feature. Unrelated staged edits should survive all three steps.
 

@@ -4,7 +4,6 @@
 .file-history { flex:1; container-type:inline-size; }
 .file-history-title { gap:6px; }
 .file-history-title > small { max-width:18%; }
-.file-history-title > svg { color:var(--accent); }
 .file-history .path { direction:rtl; text-align:left; }
 .file-history-body,.patch-panes { display:flex; flex:1; min-height:0; }
 .timeline { width:clamp(224px,31%,440px); max-width:56%; flex:none; border-right:1px solid var(--border); }

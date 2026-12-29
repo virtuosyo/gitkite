@@ -20,7 +20,7 @@ vm.runInNewContext(code,{
     disconnect() { delete this.root.sync }
   }
 })
-const {graphRows,bindGraphHover}=api.exports
+const {graphRows,bindGraphHover,rowHeight}=api.exports
 const commit = (hash,...parents)=>({hash,parents,author:'Test',subject:hash,date:0,refs:[]})
 
 function cell(graph,i) {
@@ -60,6 +60,32 @@ const commits = [
   commit('M','A','B'), commit('X','Y'), commit('A','P'), commit('B','P'),
   commit('Y','Q'), commit('P'), commit('Q')
 ]
+
+test('提交树节点居中，直线、分叉与待加载的父线都延伸到行底',()=>{
+  const graph = graphRows(commits,false)
+  const merge = cell(graph,0)
+  assert.ok(merge.svg.includes(`height="${rowHeight}"`))
+  assert.ok(merge.svg.includes(`transform="translate(15 ${rowHeight / 2})"`))
+  assert.equal(merge.paths.length,2)
+  for (const {tag} of merge.paths) {
+    const d = tag.match(/ d="([^"]+)"/)[1]
+    assert.ok(d.startsWith(`M15 ${rowHeight / 2}V`))
+    assert.ok(d.endsWith(`V${rowHeight}`) || d.endsWith(` ${rowHeight}`))
+  }
+  const pending = graphRows([commit('tip','unloaded')],true)
+  assert.ok(cell(pending,0).svg.includes(`V${rowHeight}"`))
+})
+
+test('提交树用圆点和空心圈标记提交，节点不显示头像或首字',()=>{
+  const graph = graphRows(commits,false,'A')
+  const merge = cell(graph,0).svg
+  const head = cell(graph,2).svg
+  assert.match(merge,/<circle class="graph-merge"/)
+  assert.doesNotMatch(merge,/graph-dot|graph-head/)
+  assert.match(head,/<circle class="graph-dot"/)
+  assert.match(head,/<circle class="graph-head"/)
+  for(const node of [merge,head]) assert.doesNotMatch(node,/<image|<text|graph-avatar/)
+})
 
 test('HEAD、合并与普通提交形状独立，跨行的父线逐段高亮',()=>{
   const graph = graphRows(commits,false,'M')

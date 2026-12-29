@@ -1,5 +1,6 @@
 import { t } from '../src/i18n'
 import {BranchIcon, BranchIconProvider} from './branchIcon'
+import { FileIcon, FileIconProvider } from './fileIcon'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -9,8 +10,7 @@ import {
   FolderTree, PanelLeft, PanelRight, Plus, RefreshCw, Regex, Search, Check, Upload, X, ExternalLink
 } from 'lucide-react'
 import { call, onRefresh, ui } from './client'
-import { AuthorImages, graphRows, useGraphHover } from './graph'
-import { useVisibleAvatars } from './avatars'
+import { graphRows, rowHeight, useGraphHover } from './graph'
 import { LogDate, fullLogDate } from './logDate'
 import { CommitRefs, indexCommitRefs } from './commitRefs'
 import { action, placement, Popup, type MenuState, type ShowMenu } from './menu'
@@ -82,7 +82,7 @@ function Resize({side}: {side:'left'|'right'|'top'}) {
 }
 
 type Selection = {ids:string[], source:string, range?:boolean}
-type LogPreferences = {absolute:boolean, remoteAvatars:boolean}
+type LogPreferences = {absolute:boolean}
 type ListProps = {
   actions: Actions, tab:Tab, direction?: 'incoming'|'outgoing',
   selection:Selection, select:(selection:Selection)=>void, epoch:number, preferences:LogPreferences
@@ -120,12 +120,13 @@ function CommitList({actions,tab,direction,selection,select,epoch,preferences}:L
   const [busy,setBusy] = useState(true)
   const [error,setError] = useState('')
   const request = useRef(0)
+  const canAppend = useRef(false)
   const anchor = useRef(0)
   const active = useRef(0)
   const scroller = useRef<HTMLDivElement>(null)
   const searchInput = useRef<HTMLInputElement>(null)
   const [offset,setOffset] = useState(0)
-  const [height,setHeight] = useState(800)
+  const [height,setHeight] = useState(0)
   const graph = useMemo(()=>graphRows(rows,more,ws.head),[rows,more,ws.head])
   const refsByHash = useMemo(()=>indexCommitRefs(ws.refs),[ws.refs])
   useGraphHover(scroller,graph)
@@ -151,6 +152,8 @@ function CommitList({actions,tab,direction,selection,select,epoch,preferences}:L
   },[])
 
   async function load(append = false) {
+    if (append && !canAppend.current) return
+    canAppend.current = false
     const id = ++request.current
     const reset = previous.current !== signature
     setBusy(true)
@@ -170,10 +173,14 @@ function CommitList({actions,tab,direction,selection,select,epoch,preferences}:L
       } while (hasMore && data.length < wanted)
       previous.current = signature
       previousScope.current = scope
+      canAppend.current = hasMore
       setRows(data)
       setMore(hasMore)
       if (append) return
-      if (reset) scroller.current?.scrollTo(0,0)
+      if (reset) {
+        scroller.current?.scrollTo(0,0)
+        setOffset(0)
+      }
       const keep = chosen.current
       const own = keep.source===source
       if (own || (!keep.source && direction!=='outgoing')) {
@@ -186,6 +193,10 @@ function CommitList({actions,tab,direction,selection,select,epoch,preferences}:L
     } catch(e) {
       if (id === request.current) {
         setError(describe(e))
+        if (append) {
+          canAppend.current = true
+          return
+        }
         setRows([])
         setMore(false)
         if (chosen.current.source===source) select({source,ids:[]})
@@ -195,8 +206,15 @@ function CommitList({actions,tab,direction,selection,select,epoch,preferences}:L
   useEffect(()=>{
     // Only debounce typed filters. A branch click should load its history immediately.
     const timer = setTimeout(()=>void load(),previousScope.current===scope && previous.current!==signature ? 235 : 0)
-    return ()=>{ clearTimeout(timer); request.current++ }
+    // Do not append to stale results while the next search is debounced.
+    return ()=>{ clearTimeout(timer); request.current++; canAppend.current = false }
   },[signature,epoch])
+
+  // Start four rows early so wheel and keyboard navigation can continue smoothly.
+  const nearEnd = height > 0 && offset + height >= (rows.length - 4) * rowHeight
+  useEffect(()=>{
+    if (nearEnd && more && !busy && !error) void load(true)
+  },[nearEnd,more,busy,error,rows.length])
 
   function choose(index:number,extend=false,toggle=false) {
     const row = rows[index]
@@ -213,8 +231,9 @@ function CommitList({actions,tab,direction,selection,select,epoch,preferences}:L
     }
     select({source,ids:selected})
     const el=scroller.current!
-    if(index*26 < el.scrollTop) el.scrollTop=index*26
-    else if((index+1)*26>el.scrollTop+el.clientHeight) el.scrollTop=(index+1)*26-el.clientHeight
+    const top = index * rowHeight
+    if (top < el.scrollTop) el.scrollTop = top
+    else if (top + rowHeight > el.scrollTop + el.clientHeight) el.scrollTop = top + rowHeight - el.clientHeight
   }
   function rowMenu(e:React.MouseEvent, index:number) {
     const row=rows[index]
@@ -241,12 +260,12 @@ function CommitList({actions,tab,direction,selection,select,epoch,preferences}:L
     ])
   }
 
-  const start=Math.max(0,Math.floor(offset/26)-8)
-  const end=Math.min(rows.length,start+Math.ceil(height/26)+16)
-  const images = useVisibleAvatars(ws.repo, rows, Math.floor(offset/26), Math.ceil(height/26)+1,
-    preferences.remoteAvatars && ws.remotes.length > 0 && height > 0)
+  const firstVisible = Math.floor(offset / rowHeight)
+  const visibleCount = Math.ceil(height / rowHeight)
+  const start = Math.max(0, firstVisible - 8)
+  const end = Math.min(rows.length, start + visibleCount + 16)
   const hasFilters = !!(query.author||query.since||query.until||query.path)
-  return <section className="history">
+  return <section className="history" data-wide-graph={graph.width > 100 || undefined}>
     {direction && <div className="compare-heading"><GitCompare/><strong>{direction==='incoming'?otherLabel:baseLabel}</strong>
       <span className="clip">{t('独有 · {0} 中没有', '· commits not in {0}', direction==='incoming'?baseLabel:otherLabel)}</span>
     </div>}
@@ -272,7 +291,7 @@ function CommitList({actions,tab,direction,selection,select,epoch,preferences}:L
       <input placeholder={t('仓库相对路径', 'Repo-relative path')} aria-label={t('路径', 'Path')} value={query.path || ''} onChange={e=>change({path:e.target.value})}/>
       <button title={t('重置筛选', 'Reset Filters')} onClick={()=>{change({author:'',since:'',until:'',path:''});setExtra(false)}}><X/></button>
     </div>}
-    <div className="commits scroll" tabIndex={0} ref={scroller} aria-label={t('提交历史', 'Commit History')} onScroll={e=>setOffset(e.currentTarget.scrollTop)}
+    <div className="commits scroll" tabIndex={0} ref={scroller} aria-label={t('提交历史', 'Commit History')} aria-busy={busy} onScroll={e=>setOffset(e.currentTarget.scrollTop)}
       onKeyDown={e=>{
         if(e.key==='ArrowDown' || e.key==='ArrowUp'){
           e.preventDefault()
@@ -283,28 +302,33 @@ function CommitList({actions,tab,direction,selection,select,epoch,preferences}:L
           void call('copy',{text:current.join('\n')}).catch(fail)
         }
       }}>
-      {error && <p className="error">{error}</p>}
+      {error && !more && <p className="error" role="alert">{error}</p>}
       {!rows.length && !busy && !error && <p className="muted">{t('没有符合条件的提交', 'No matching commits')}</p>}
-      <AuthorImages.Provider value={images}>
-      <div style={{height:rows.length*26, position:'relative'}}>
+      <div style={{height:rows.length*rowHeight, position:'relative'}}>
         {rows.slice(start,end).map((row,i)=>{
           const index=start+i
           return <div key={row.hash} data-commit={row.hash} className={'commit-row ' + (ids.has(row.hash)?'active ':'') + (row.hash===ws.head?'head':'')}
-            style={{top:index*26}} onClick={e=>choose(index,e.shiftKey,e.metaKey||e.ctrlKey)}
+            style={{top:index*rowHeight, height:rowHeight}} onClick={e=>choose(index,e.shiftKey,e.metaKey||e.ctrlKey)}
             data-current={index === active.current && ids.has(row.hash)}
             onContextMenu={e=>rowMenu(e,index)} title={row.subject+'\n'+row.author+' · '+fullLogDate(row.date)+' · '+row.hash}>
+            <LogDate date={row.date} absolute={preferences.absolute}/>
+            <span className="author clip" title={row.author}>{row.author}</span>
             <div className="graph" style={{width:graph.width}}>{graph.rows[index]}</div>
             <span className="subject clip">{row.subject || t('(无提交说明)', '(No commit message)')}</span>
             {!!row.refs.length && <CommitRefs names={row.refs} refs={refsByHash.get(row.hash)}/>}
-            <span className="author clip">{row.author}</span>
-            <LogDate date={row.date} absolute={preferences.absolute}/><CopyHash hash={row.hash} fail={fail}/>
+            <CopyHash hash={row.hash} fail={fail}/>
           </div>
         })}
       </div>
-      </AuthorImages.Provider>
-      {more && !busy && <button className="load" onClick={()=>load(true)}>{t('加载更多提交', 'Load More Commits')}</button>}
       {busy && <div className="busy"><LoaderCircle/></div>}
     </div>
+    {error && more && <div className="notice" role="alert">
+      <span className="grow">{error}</span>
+      <button className="load" onClick={()=>{
+        scroller.current?.focus({preventScroll:true})
+        void load(true)
+      }}>{t('重试', 'Retry')}</button>
+    </div>}
   </section>
 }
 
@@ -344,7 +368,6 @@ function Files({files,actions,commit}:{files:RevisionFile[],actions:Actions,comm
         {!closed && indices.map(index=>{
           const f=files[index]
           const name=basename(f.path)
-          const code=/\.(tsx?|jsx?|swift|kt|py|go|java|css|rs|vue|json)$/.test(f.path)
           return <button key={index} data-file={index} className={'file status-'+ f.status + (selected===index?' active':'')}
             title={(f.oldPath ? f.oldPath+' → ' : '') + f.path+'\n'+shortRev(f.before)+' ↔ '+shortRev(f.after)}
             onClick={e=>{ if(e.detail<2)diff(index) }} onDoubleClick={()=>diff(index,true)}
@@ -356,7 +379,7 @@ function Files({files,actions,commit}:{files:RevisionFile[],actions:Actions,comm
               ...(commit?[action(t('反做此文件的更改到工作区…', 'Revert File Changes in Working Tree…'),()=>actions.revert(commit,[f.path]),RotateCcw,{separator:true})]:[]),
               action(t('复制相对路径', 'Copy Relative Path'),()=>call('copy',{text:f.path}),Copy,{separator:true})
             ])}>
-            {code?<FileCode2/>:<File/>}<span className="clip">{f.oldPath?basename(f.oldPath)+' → ':''}{name}</span>
+            <FileIcon path={f.path}/><span className="clip">{f.oldPath?basename(f.oldPath)+' → ':''}{name}</span>
             <span className="status">{f.status}</span>
           </button>
         })}
@@ -437,7 +460,7 @@ function Log() {
   const [epoch,setEpoch] = useState(0)
   const [historyEpoch,setHistoryEpoch] = useState(0)
   const historyKey = useRef('')
-  const [preferences,setPreferences] = useState<LogPreferences>({absolute:false,remoteAvatars:false})
+  const [preferences,setPreferences] = useState<LogPreferences>({absolute:false})
   const [busy,setBusy] = useState(false)
   const [problem,setProblem] = useState('')
   const [startupError,setStartupError] = useState('')
@@ -667,4 +690,6 @@ function Log() {
     {popup && <Popup state={popup} fail={fail} close={()=>setPopup(undefined)}/>}
   </main>
 }
-createRoot(document.getElementById('root')!).render(<BranchIconProvider><Log/></BranchIconProvider>)
+createRoot(document.getElementById('root')!).render(
+  <BranchIconProvider><FileIconProvider><Log/></FileIconProvider></BranchIconProvider>
+)

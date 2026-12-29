@@ -1,12 +1,13 @@
 import { t } from '../src/i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  ArrowDown, ArrowUp, ChevronsLeftRight, Copy, FileCode2, FileDiff, Files, GitGraph,
+  ArrowDown, ArrowUp, ChevronsLeftRight, Copy, FileDiff, Files, GitGraph,
   List, Maximize2, PanelLeftClose, PanelLeftOpen, Search, X
 } from 'lucide-react'
 import type { Details, FilePreview, RevisionFile } from '../src/types'
 import type { LinePage, LineRange } from '../src/lineHistory'
 import { call } from './client'
+import { FileIcon } from './fileIcon'
 import { patchRows, type Line } from './patch'
 import './fileHistory.css'
 
@@ -172,7 +173,7 @@ export function FileHistory({repo,filename,refName,epoch,selected,select,jump,fa
       <button title={prefs.collapsed?t('展开历史', 'Expand History'):t('收起历史', 'Collapse History')} onClick={()=>update({collapsed:!prefs.collapsed})}>
         {prefs.collapsed?<PanelLeftOpen/>:<PanelLeftClose/>}
       </button>
-      <FileCode2/>
+      <FileIcon path={filename}/>
       <strong title={filename} className="clip path"><bdi dir="ltr">{filename}</bdi></strong>
       {lines && <code title={t('历史版本中的行号', 'Line numbers in this revision')}>L{lines.start}{lines.end!==lines.start?'–'+lines.end:''}</code>}
       <small className="clip" title={refName}>{lines?short(refName):refName.replace(/^refs\/(heads|remotes|tags)\//,'').slice(0,38)}</small>
@@ -233,7 +234,7 @@ export function FileHistory({repo,filename,refName,epoch,selected,select,jump,fa
             <button key={i} className={'file status-'+f.status+(f.path===file?.path?' active':'')} title={f.path}
               onClick={()=>setRelated({hash,file:f})}
               onDoubleClick={()=>call('diff',{repo,file:f,pin:true,preserveFocus:false}).catch(fail)}>
-              <FileCode2/><span className="clip">{basename(f.path)}</span>
+              <FileIcon path={f.path}/><span className="clip">{basename(f.path)}</span>
               <small className="clip">{f.path.split('/').slice(0,-1).join('/')}</small><span className="status">{f.status}</span>
             </button>)}
         </div>

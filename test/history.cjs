@@ -60,7 +60,7 @@ async function hashes(query) {
   return (await getLog(root, query)).commits.map(item => item.hash);
 }
 
-test('日志按作者身份和作者时间显示，详情保留不同的提交时间', async () => {
+test('日志列表只返回作者名和作者时间，详情保留作者邮箱和提交时间', async () => {
   const dir = fs.mkdtempSync(path.join(scratch, 'identity-'));
   const dates = { ...env, GIT_AUTHOR_DATE: '2023-12-31T23:59:00+08:00',
     GIT_COMMITTER_DATE: '2024-01-02T01:04:00+08:00', GIT_COMMITTER_NAME: 'Pat',
@@ -72,9 +72,10 @@ test('日志按作者身份和作者时间显示，详情保留不同的提交�
   run('commit', '--allow-empty', '-qm', 'Second');
   const {commits} = await getLog(dir, {});
   assert.equal(commits[0].author, commits[1].author);
-  assert.deepEqual(commits.map(row => row.email), [dates.GIT_AUTHOR_EMAIL, env.GIT_AUTHOR_EMAIL]);
+  assert.ok(commits.every(row => !('email' in row)));
   assert.equal(commits[0].date, Date.parse(dates.GIT_AUTHOR_DATE));
   const details = await getDetails(dir, [commits[0].hash]);
+  assert.equal(details.items[0].email, dates.GIT_AUTHOR_EMAIL);
   assert.equal(details.items[0].committed, Date.parse(dates.GIT_COMMITTER_DATE));
 });
 

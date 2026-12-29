@@ -88,7 +88,6 @@ export interface Commit {
   hash: string
   parents: string[]
   author: string
-  email: string
   date: number
   subject: string
   refs: string[]

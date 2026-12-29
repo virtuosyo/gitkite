@@ -1,6 +1,5 @@
-.commit-row .log-date { width: 16ch; text-align: right; }
-.commit-row .log-date.relative { width: 7.5em; }
-.commit-row .log-date.relative:lang(zh) { width: 5.5em; }
+.commit-row .log-date { width: 16ch; text-align: left; }
+.commit-row .log-date.relative { width: max(8.6em, 16ch); }
 
 /* Focus stays on the virtual list, including when the date column is hidden. */
 .log-date-focus { display: none; }
@@ -8,7 +7,7 @@
   display: block;
   position: absolute;
   z-index: 1;
-  right: calc(19px + var(--small) * 4.9);
+  left: 5px;
   max-width: calc(100% - 16px);
   pointer-events: none;
   font-size: clamp(11px, 5cqw, min(var(--small), 16px));
@@ -20,10 +19,7 @@
   background: var(--vscode-editorHoverWidget-background, var(--vscode-editor-background));
   color: var(--vscode-editorHoverWidget-foreground, var(--vscode-foreground));
 }
-@container (max-width: 665px) {
-  .commits:focus-visible .commit-row[data-current="true"] .log-date-focus { right: 8px; }
-}
-/* Leave room for the offset to wrap inside the first or last 26px row. */
+/* Keep a wrapped offset inside the first or last visible commit row. */
 @container (max-width: 235px) {
   .commits:focus-visible .commit-row[data-current="true"] .log-date-focus {
     font-size: 11px;

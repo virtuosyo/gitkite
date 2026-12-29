@@ -88,10 +88,10 @@ Inline blame shows the author, date, and message for the current line. Hover ove
 
 ## Browse branches and compare revisions
 
-Saving a file or returning to VS Code keeps your place in the log, including your selection and loaded pages. Comparisons with the working tree still update.
+Scroll to the bottom of the log to load older commits automatically. Saving a file or returning to VS Code keeps your place in the log, including your selection and loaded pages. Comparisons with the working tree still update.
 
-- **Dates** show when the author made the change. Hover over the date or focus the row with the keyboard for the full local timestamp and time zone. Set `branchdesk.logDateFormat` to `absolute` to always show the year, date and time.
-- **Author avatars** load for visible rows. GitKite uses the repository path and commit hash to look up the linked account on GitHub.com or GitLab.com for commits found on remote-tracking branches. It sends no author email or credentials. Images are cached in memory. Offline, private or unlinked commits can show initials instead. Turn off `branchdesk.remoteAvatars` to use only local initials and skip these requests.
+- **Dates and authors** appear to the left of the graph. Today's commits show elapsed time, the previous six days include the clock time (e.g. Yesterday 19:25), and older commits show `YYYY/MM/DD HH:mm`. Hover over the date or focus the row with the keyboard for the full local timestamp and time zone. Set `branchdesk.logDateFormat` to `absolute` to always show the date and time.
+- **Graph nodes** show a solid dot for a regular commit and a hollow circle for a merge. An outer ring marks HEAD.
 - **Open Remote Commit in Browser** opens the commit you right-click in your default browser. GitKite recognizes HTTPS and SSH remotes for GitHub and GitLab, including GitLab subgroups. Choose a remote if several match. If no remote-tracking branch contains the commit, GitKite warns you before opening the link.
 
 Drag a divider to resize the branch list, file list, or commit details. Double-click it to restore its default size. Hover over a branch or tag label in the graph to see all names on that commit, including any hidden behind a count.
@@ -210,6 +210,8 @@ Press **Ctrl+Alt+G** (**Control+Option+G** on macOS), release the keys, then pre
 ## Appearance
 
 The Commit sidebar and Git Log follow your VS Code color theme by default and update when you switch themes. To use the blue-gray Palenight palette in dark mode, search for `branchdesk.darkPanelTheme` in Settings and select **Palenight**. Light and high contrast themes always use VS Code colors.
+
+Changed files use your VS Code file icon theme. GitKite matches file names such as `package.json` first, then extensions such as `.d.ts` and `.ts`. If the theme is unavailable, GitKite uses built-in icons. The letter on the right shows the Git status.
 
 Choose **Branch View Options → Branch Icon…** in Git Log to change the local branch icon in both panels. A green dot marks the current branch and a gold star marks favorites.
 

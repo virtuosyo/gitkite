@@ -2,6 +2,7 @@ import './hostLanguage'
 import { locale, t } from './i18n'
 import * as vscode from 'vscode'
 import { defaultBranchStyle, isBranchStyle } from './branchIcons'
+import { loadFileIcons } from './fileIcons'
 import * as path from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { getDetails, getLog, getRangeDiff, getTreeDiff, getFileHistory, getFilePreview, recentBranches } from './history'
@@ -20,7 +21,6 @@ import { confirmRewrite, chooseBackup, previewRewrite } from './rewriteActions'
 import { listSaves, listDeleted, saveFiles } from './saves'
 import { createFromSelection, manageSaved } from './saveActions'
 import { changedFiles, commit, getHunks, preview } from './commit'
-import { getAvatars } from './avatars'
 import { openRemoteCommit } from './remotes'
 import { git, useGit } from './git'
 import { Snapshots, workFile } from './diff'
@@ -48,11 +48,7 @@ const focus = (view: string) => vscode.commands.executeCommand('branchdesk.' + v
 const panelTheme = () => vscode.workspace.getConfiguration('branchdesk').get<string>('darkPanelTheme') === 'palenight'
   ? 'palenight' : 'vscode'
 function logPreferences() {
-  const config = vscode.workspace.getConfiguration('branchdesk')
-  return {
-    absolute: config.get('logDateFormat') === 'absolute',
-    remoteAvatars: config.get('remoteAvatars', true) && vscode.workspace.isTrusted
-  }
+  return { absolute: vscode.workspace.getConfiguration('branchdesk').get('logDateFormat') === 'absolute' }
 }
 function branchIcon() {
   const style = vscode.workspace.getConfiguration('branchdesk').get('branchIcon')
@@ -74,10 +70,28 @@ class View implements vscode.WebviewViewProvider {
     const nonce = randomBytes(18).toString('base64')
     const asset = (ext: string) => webview.asWebviewUri(vscode.Uri.joinPath(root, this.name + '.' + ext))
     webview.options = { enableScripts: true, localResourceRoots: [root] }
+    let iconRequest = 0
+    let iconsDirty = true
+    const syncIcons = async () => {
+      const request = ++iconRequest
+      iconsDirty = true
+      if (!view.visible || !this.ready) return
+      const icons = await loadFileIcons(webview).catch(() => undefined)
+      if (request !== iconRequest || !view.visible) return
+      webview.options = { enableScripts: true, localResourceRoots: [root, ...(icons?.roots ?? [])] }
+      iconsDirty = false
+      await webview.postMessage({event:'fileIcons', theme:icons?.theme})
+    }
+    const iconSettings = vscode.workspace.onDidChangeConfiguration(event => {
+      if (event.affectsConfiguration('workbench.iconTheme')) void syncIcons()
+    })
+    const iconColors = vscode.window.onDidChangeActiveColorTheme(syncIcons)
+    const iconExtensions = vscode.extensions.onDidChange(syncIcons)
     const sub = webview.onDidReceiveMessage(async ({ id, method, params }) => {
       if (method === 'ready') {
         this.ready = true
         this.syncTheme()
+        void syncIcons()
         this.sendTarget()
       }
       try {
@@ -90,11 +104,16 @@ class View implements vscode.WebviewViewProvider {
     const visibility = view.onDidChangeVisibility(() => {
       if (view.visible) {
         this.syncTheme()
+        if (iconsDirty) void syncIcons()
         this.refresh()
         this.sendTarget()
       }
     })
     view.onDidDispose(() => {
+      ++iconRequest
+      iconSettings.dispose()
+      iconColors.dispose()
+      iconExtensions.dispose()
       sub.dispose()
       visibility.dispose()
       if (view === this.view) {
@@ -104,7 +123,7 @@ class View implements vscode.WebviewViewProvider {
     })
     webview.html = `<!doctype html><html lang="${locale}" data-branchdesk-theme="${panelTheme()}" data-branch-icon="${branchIcon()}"><head>
       <meta charset="utf-8">
-      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';">
+      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource}; font-src ${webview.cspSource}; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';">
       <link rel="stylesheet" href="${asset('css')}">
       </head><body><div id="root"></div><script nonce="${nonce}" src="${asset('js')}"></script></body></html>`
   }
@@ -508,7 +527,6 @@ export async function activate(context: vscode.ExtensionContext) {
       case 'filePreview': return getFilePreview(root,params.file)
       case 'version': return snapshots.version(root,params.hash,params.path)
       case 'openRemoteCommit': return openRemoteCommit(root, params.hash, () => repo() === root)
-      case 'avatars': return logPreferences().remoteAvatars ? getAvatars(root, params.hashes) : {}
       case 'hunks': return getHunks(root, params.file)
       case 'log': {
         // Stop only the superseded pane's search, leaving the other side of comparisons intact.

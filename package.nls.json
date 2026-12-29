@@ -1,6 +1,7 @@
 {
-  "config.logDateFormat": "Show relative or full author dates in the Git Log. Hover over a date to see the exact local time and time zone.",
-  "config.remoteAvatars": "Load account avatars from GitHub.com or GitLab.com using the repository path and commit hash. Turn this off to use only local author icons.",
+  "config.logDateFormat": "Use relative times for the past week and the full date and time for older commits, or always show the full date and time. Hover for the time zone.",
+  "config.logDateFormat.relative": "Relative times for the past week, date and time for older commits",
+  "config.logDateFormat.absolute": "Always show date and time",
   "displayName": "GitKite · Git Workbench",
   "description": "Organize changes into changelists, commit or roll back individual lines, undo or revert commits, switch branches with Smart Checkout, compare revisions, rebase interactively and resolve conflicts with a three-way merge.",
   "view.log": "Git Log",

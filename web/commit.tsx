@@ -1,10 +1,11 @@
 import {t} from '../src/i18n'
 import {BranchIcon, BranchIconProvider} from './branchIcon'
+import {FileIcon, FileIconProvider} from './fileIcon'
 import {memo, useCallback, useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {
-  Archive, Check, ChevronDown, ChevronRight, CircleAlert, ExternalLink, File, FileCode2, FileCog,
-  FileDiff, FileImage, FileJson2, FileText, GitCommitHorizontal, GitGraph, GitMerge,
+  Archive, Check, ChevronDown, ChevronRight, CircleAlert, ExternalLink,
+  FileDiff, GitCommitHorizontal, GitGraph, GitMerge,
   History, Inbox, Undo2, FolderInput, LoaderCircle, RefreshCw, RotateCcw, Settings, Upload, X,
 } from 'lucide-react';
 import type {Change, Changes, CommitRequest, Hunk} from '../src/types';
@@ -46,15 +47,6 @@ function rollbackReason(file: Change, blocked: string) {
   return reversible.has(xy) ? '' : t('此类改动暂不支持回滚', 'This type of change cannot be rolled back');
 }
 
-function fileIcon(name: string) {
-  if (/\.jsonc?$/i.test(name)) return FileJson2;
-  if (/\.(png|jpe?g|svg|gif|bmp|webp|avif|ico)$/i.test(name)) return FileImage;
-  if (/\.(ini|conf|cfg|ya?ml|toml|properties|env|lock|gitignore)$/i.test(name)) return FileCog;
-  if (/\.(txt|mdx?|rst|log|csv)$/i.test(name)) return FileText;
-  return /\.(tsx?|[cm]?jsx?|s?css|less|vue|html?|xml|dart|java|kt|swift|mm?|h|py|go|sh|rs|cpp|c|rb|php|sql)$/i.test(name)
-    ? FileCode2 : File;
-}
-
 function remember(repo: string, session: Session) {
   sessions[repo] = session;
   ui.setState(sessions);
@@ -87,7 +79,6 @@ const ChangesRow = memo(function ChangesRow({file, repo, busy, selection, rollba
   const name = file.path.slice(slash + 1);
   const dot = name.lastIndexOf('.');
   const suffix = dot > 0 && name.length - dot <= 7 ? name.slice(dot) : '';
-  const Icon = fileIcon(name);
   const added = code === '??' || code.includes('A') || code.includes('C');
   const removed = code.includes('D') && code !== 'D?';
   const kind = file.conflict ? t('冲突', 'Conflict') : removed ? t('删除', 'Deleted') : added ? t('新增', 'Added') : file.oldPath ? t('重命名', 'Renamed') : t('修改', 'Modified');
@@ -182,7 +173,7 @@ const ChangesRow = memo(function ChangesRow({file, repo, busy, selection, rollba
           }
           if (event.key === 'ArrowLeft') { event.preventDefault(); setExpanded(false); }
         }}>
-        <Icon className={tone}/>
+        <FileIcon path={file.path}/>
         <span className="name"><bdi>{name.slice(0, name.length - suffix.length)}</bdi>{suffix}</span>
         {slash > 0 && <span className="directory"><bdi>{file.path.slice(0, slash)}</bdi></span>}
         {(selection?.hunks||scope) && <span className="block-count">{selection?.hunks?partialLabel(selection.hunks):hunkCount(scope!.length)}</span>}
@@ -675,4 +666,6 @@ function App() {
   </main>;
 }
 
-createRoot(document.getElementById('root')!).render(<BranchIconProvider><App/></BranchIconProvider>);
+createRoot(document.getElementById('root')!).render(
+  <BranchIconProvider><FileIconProvider><App/></FileIconProvider></BranchIconProvider>
+);

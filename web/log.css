@@ -111,7 +111,6 @@ svg.lucide-cherry { width: 16px; height: 16px; stroke-width: 2; }
 .branches { flex: none; width: min(var(--left, clamp(184px, 16.7vw, 275px)), 32vw); border-right: 1px solid var(--border); }
 .folder, .file { padding: 0 7px; width: 100%; height: var(--line); position: relative; border-radius: 0; }
 .file:hover:enabled, .folder:hover:enabled, .commit-row:hover { background-color: var(--hover); }
-.file svg { color: var(--vscode-charts-blue,var(--accent)); }
 .sash { position: absolute; z-index: 5; touch-action: none; }
 .sash:is(.left,.right) { top: 0; bottom: 0; width: 5px; cursor: col-resize; }
 .sash.left { right: -3px; }
@@ -129,12 +128,12 @@ svg.lucide-cherry { width: 16px; height: 16px; stroke-width: 2; }
 .commits:focus-visible { outline: none; }
 .commit-row {
   position: absolute; display: flex; align-items: center; gap: 8px; left: 0; right: 0;
-  height: var(--line); padding: 0 11px 0 3px; cursor: default;
+  padding: 0 10px; cursor: default;
 }
-.graph { flex: none; margin-right: -4px; }
+.graph { flex: none; margin-inline: -5px -4px; }
 .subject { flex: 1; }
 .commit-row.head .subject { font-weight: 600; }
-.author { flex: 0 0 min(16%,108px); font-size: var(--small); color: var(--muted); }
+.author { flex: 0 0 min(13%, 7.5em); font-size: var(--small); color: var(--muted); }
 .commit-row .hash { width: calc(var(--small) * 4.9); height: 20px; justify-content: center; color: var(--muted); }
 .hash .lucide-copy, .hash:hover code { display:none; }
 .hash:hover .lucide-copy { display:block; }
@@ -219,9 +218,19 @@ details div { padding: 2px 0 1px 10px; }
 @container (max-width: 665px) {
   .commit-row .hash, .commit-refs .badge + .badge, .commit-refs .extra-count { display: none; }
   .commit-refs .compact-count { display: inline; }
+  [data-wide-graph] .commit-refs { display: none; }
 }
-@container (max-width: 545px) { .commit-row time, .wide { display: none; } }
-@container (max-width: 405px) { .author, .commit-refs { display: none; } .field > svg { display: none; } }
+@container (max-width: 545px) {
+  .wide { display: none; }
+  .commit-refs { max-width: 21%; }
+  .commit-row { gap: 6px; padding-inline: 7px; }
+  [data-wide-graph] .author { display: none; }
+}
+@container (max-width: 455px) {
+  .author, .commit-refs, [data-wide-graph] .commit-row time { display: none; }
+}
+@container (max-width: 405px) { .field > svg { display: none; } }
+@container (max-width: 345px) { .commit-row time { display: none; } }
 @media (max-width: 930px) { .large { display: none; } }
 @media (max-width: 740px) {
   .optional, .repo { display: none; }
