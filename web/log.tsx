@@ -6,10 +6,12 @@ import {
   Undo2, ArrowDown, ArrowLeft, ArrowLeftRight, BookOpen, Cherry, ChevronDown, ChevronRight,
   GitMerge, Keyboard, History, RotateCcw, CloudDownload, Copy, Ellipsis, File, FileCode2, FileDiff, Folder, FolderGit2, FolderOpen,
   GitCommitHorizontal, GitCompare, GitPullRequest, ListFilter, LoaderCircle,
-  FolderTree, PanelLeft, PanelRight, Plus, RefreshCw, Regex, Search, Check, Upload, X
+  FolderTree, PanelLeft, PanelRight, Plus, RefreshCw, Regex, Search, Check, Upload, X, ExternalLink
 } from 'lucide-react'
 import { call, onRefresh, ui } from './client'
-import { graphRows, useGraphHover } from './graph'
+import { AuthorImages, graphRows, useGraphHover } from './graph'
+import { useVisibleAvatars } from './avatars'
+import { LogDate, fullLogDate } from './logDate'
 import { CommitRefs, indexCommitRefs } from './commitRefs'
 import { action, placement, Popup, type MenuState, type ShowMenu } from './menu'
 import {CompareTools, PairBar, pinMenu} from './compare'
@@ -21,6 +23,7 @@ import { Rewrite } from './rewrite'
 import type { RewriteRequest } from '../src/rewrite'
 import type { Commit, Details, LogPage, LogQuery, Ref, RevisionFile, Workspace } from '../src/types'
 import './log.css'
+import './logDate.css'
 
 export type Tab = { id: number, pair?:VersionPair, inspect?:boolean, ref?: string, compare?: string, tree?: string, path?: string, directory?:string, search?:string, lines?:{start:number,end:number} }
 type Tool = {kind:'worktrees',start?:{ref:string,hash:string}} | {kind:'rewrite',request:RewriteRequest}
@@ -79,9 +82,10 @@ function Resize({side}: {side:'left'|'right'|'top'}) {
 }
 
 type Selection = {ids:string[], source:string, range?:boolean}
+type LogPreferences = {absolute:boolean, remoteAvatars:boolean}
 type ListProps = {
   actions: Actions, tab:Tab, direction?: 'incoming'|'outgoing',
-  selection:Selection, select:(selection:Selection)=>void, epoch:number
+  selection:Selection, select:(selection:Selection)=>void, epoch:number, preferences:LogPreferences
 }
 
 function CopyHash({hash,fail}:{hash:string,fail:Actions['fail']}) {
@@ -100,7 +104,7 @@ function CopyHash({hash,fail}:{hash:string,fail:Actions['fail']}) {
   </button>
 }
 
-function CommitList({actions,tab,direction,selection,select,epoch}:ListProps) {
+function CommitList({actions,tab,direction,selection,select,epoch,preferences}:ListProps) {
   const {workspace:ws, menu, pick, fail} = actions
   const base=tab.pair?.base.hash||'HEAD'
   const other=tab.pair?.target.hash||tab.compare
@@ -152,13 +156,22 @@ function CommitList({actions,tab,direction,selection,select,epoch}:ListProps) {
     setBusy(true)
     setError('')
     try {
-      const page = await call<LogPage>('log',{repo:ws.repo,source,query:{...query,ref:target,exclude,skip:append?rows.length:0,limit:append?150:Math.max(150,Math.min(500,rows.length))}})
-      if (request.current !== id) return
+      const data = append ? [...rows] : []
+      // Refresh all loaded pages on ref changes, respecting the host's 500-row limit.
+      const wanted = append ? rows.length + 150 : reset ? 150 : Math.max(150, rows.length)
+      let hasMore = false
+      do {
+        const page = await call<LogPage>('log',{repo:ws.repo,source,query:{
+          ...query,ref:target,exclude,skip:data.length,limit:Math.min(500,wanted-data.length)
+        }})
+        if (request.current !== id) return
+        data.push(...page.commits)
+        hasMore = page.more && page.commits.length > 0
+      } while (hasMore && data.length < wanted)
       previous.current = signature
       previousScope.current = scope
-      const data = append ? [...rows,...page.commits] : page.commits
       setRows(data)
-      setMore(page.more)
+      setMore(hasMore)
       if (append) return
       if (reset) scroller.current?.scrollTo(0,0)
       const keep = chosen.current
@@ -222,12 +235,16 @@ function CommitList({actions,tab,direction,selection,select,epoch}:ListProps) {
       ]),
       action(t('复制提交哈希', 'Copy Commit Hash'),()=>call('copy',{text:selected.join('\n')}),Copy,{separator:true}),
       action(t('复制提交说明', 'Copy Commit Message'),()=>call('copy',{text:rows.filter(c=>selected.includes(c.hash)).map(c=>c.subject).join('\n')}),File),
-      action(t('在新标签中查看历史', 'Open History in New Tab'),()=>actions.open({ref:ref.hash}),History)
+      action(t('在新标签中查看历史', 'Open History in New Tab'),()=>actions.open({ref:ref.hash}),History),
+      action(t('在浏览器中打开远程提交', 'Open Remote Commit in Browser'),
+        ()=>call('openRemoteCommit',{repo:ws.repo,hash:row.hash}),ExternalLink)
     ])
   }
 
   const start=Math.max(0,Math.floor(offset/26)-8)
   const end=Math.min(rows.length,start+Math.ceil(height/26)+16)
+  const images = useVisibleAvatars(ws.repo, rows, Math.floor(offset/26), Math.ceil(height/26)+1,
+    preferences.remoteAvatars && ws.remotes.length > 0 && height > 0)
   const hasFilters = !!(query.author||query.since||query.until||query.path)
   return <section className="history">
     {direction && <div className="compare-heading"><GitCompare/><strong>{direction==='incoming'?otherLabel:baseLabel}</strong>
@@ -268,20 +285,23 @@ function CommitList({actions,tab,direction,selection,select,epoch}:ListProps) {
       }}>
       {error && <p className="error">{error}</p>}
       {!rows.length && !busy && !error && <p className="muted">{t('没有符合条件的提交', 'No matching commits')}</p>}
+      <AuthorImages.Provider value={images}>
       <div style={{height:rows.length*26, position:'relative'}}>
         {rows.slice(start,end).map((row,i)=>{
           const index=start+i
           return <div key={row.hash} data-commit={row.hash} className={'commit-row ' + (ids.has(row.hash)?'active ':'') + (row.hash===ws.head?'head':'')}
             style={{top:index*26}} onClick={e=>choose(index,e.shiftKey,e.metaKey||e.ctrlKey)}
-            onContextMenu={e=>rowMenu(e,index)} title={row.subject+'\n'+row.author+' · '+fmt(row.date)+' · '+row.hash}>
+            data-current={index === active.current && ids.has(row.hash)}
+            onContextMenu={e=>rowMenu(e,index)} title={row.subject+'\n'+row.author+' · '+fullLogDate(row.date)+' · '+row.hash}>
             <div className="graph" style={{width:graph.width}}>{graph.rows[index]}</div>
             <span className="subject clip">{row.subject || t('(无提交说明)', '(No commit message)')}</span>
             {!!row.refs.length && <CommitRefs names={row.refs} refs={refsByHash.get(row.hash)}/>}
             <span className="author clip">{row.author}</span>
-            <time>{fmt(row.date)}</time><CopyHash hash={row.hash} fail={fail}/>
+            <LogDate date={row.date} absolute={preferences.absolute}/><CopyHash hash={row.hash} fail={fail}/>
           </div>
         })}
       </div>
+      </AuthorImages.Provider>
       {more && !busy && <button className="load" onClick={()=>load(true)}>{t('加载更多提交', 'Load More Commits')}</button>}
       {busy && <div className="busy"><LoaderCircle/></div>}
     </div>
@@ -415,6 +435,9 @@ function Inspector({actions,selection,tree,pair,epoch,resetRange}:{
 function Log() {
   const [ws,setWorkspace] = useState<Workspace>()
   const [epoch,setEpoch] = useState(0)
+  const [historyEpoch,setHistoryEpoch] = useState(0)
+  const historyKey = useRef('')
+  const [preferences,setPreferences] = useState<LogPreferences>({absolute:false,remoteAvatars:false})
   const [busy,setBusy] = useState(false)
   const [problem,setProblem] = useState('')
   const [startupError,setStartupError] = useState('')
@@ -453,7 +476,7 @@ function Log() {
     switchTab([...(cache.tabs || [{id:0}]),next],next.id)
     if (target.tree || target.pair) { setRight(true);save({showRight:true}) }
   }
-  async function refresh(target?:Target) {
+  async function refresh(target?:Target, forceHistory=false) {
     if(target) pendingTarget.current=target
     const seq=++request.current
     try {
@@ -473,6 +496,12 @@ function Log() {
       setStartupError('')
       setWorkspace(next)
       setEpoch(n=>n+1)
+      // File saves update live worktree comparisons, not the commit graph.
+      const key = JSON.stringify([next.repo,next.head,next.branch,next.refs.map(ref=>[ref.fullName,ref.hash])])
+      if (forceHistory || key !== historyKey.current) {
+        historyKey.current = key
+        setHistoryEpoch(n=>n+1)
+      }
       if(pendingTarget.current && next.repo===pendingTarget.current.repo) {
         const {tool,repo,...targetTab}=pendingTarget.current
         setTool(tool)
@@ -484,6 +513,7 @@ function Log() {
   useEffect(()=>{
     const onTarget=(event:MessageEvent)=>{
       if(event.data.event==='target')void refresh(event.data.target)
+      if(event.data.event==='panelTheme' && event.data.log)setPreferences(event.data.log)
     }
     const close=()=>setPopup(undefined)
     const keyboard=(e:KeyboardEvent)=>{
@@ -551,7 +581,7 @@ function Log() {
       }catch(e){fail(e)}
     }
   }
-  const props = {actions,tab,selection,select:setSelection,epoch}
+  const props = {actions,tab,selection,select:setSelection,epoch:historyEpoch,preferences}
   const tree=tab.tree
   function filter(ref?:string) {
     if(tab.pair || tab.compare || tab.tree || tab.path) { open({ref});return }
@@ -591,7 +621,7 @@ function Log() {
       <button className="optional" title={t('推送当前分支', 'Push Current Branch')} disabled={busy} onClick={()=>branch('push')}><Upload/></button>
       <span aria-hidden className="tool-divider optional"/>
       <button title={t('打开提交面板', 'Open Commit Panel')} onClick={()=>call('showCommit').catch(fail)}><GitCommitHorizontal/><span className="large">{t('提交', 'Commit')}</span></button>
-      <button title={t('刷新', 'Refresh')} onClick={()=>{setProblem('');void refresh()}}>{busy?<LoaderCircle className="spin"/>:<RefreshCw/>}</button>
+      <button title={t('刷新', 'Refresh')} onClick={()=>{setProblem('');void refresh(undefined,true)}}>{busy?<LoaderCircle className="spin"/>:<RefreshCw/>}</button>
       {!tab.path && <button title={t('显示或隐藏提交详情', 'Toggle Commit Details')} disabled={!!tree} aria-pressed={right} onClick={()=>{setRight(!right);save({showRight:!right})}}><PanelRight/></button>}
       <button title={t('更多 Git 操作', 'More Git Actions')} onClick={e=>menu(e,[
         action(t('切换仓库…', 'Switch Repository…'),()=>call('pickRepo'),FolderGit2),
@@ -630,7 +660,7 @@ function Log() {
       {!tree && <div className={'center '+(tab.compare||tab.pair?'duo':'')} key={repo+tab.id+(tab.pair?.base.hash||'')+(tab.pair?.target.hash||'')}>
         {tab.compare||tab.pair ? <><CommitList {...props} direction="incoming"/><CommitList {...props} direction="outgoing"/></>:<CommitList {...props}/>}
       </div>}
-      {(right||tree) && <Inspector pair={tab.inspect?undefined:tab.pair} key={repo+(tab.pair&&!tab.inspect?JSON.stringify(tab.pair):selection.ids.join()+tree+selection.range)} actions={actions} selection={selection} tree={tree} epoch={epoch}
+      {(right||tree) && <Inspector pair={tab.inspect?undefined:tab.pair} key={repo+(tab.pair&&!tab.inspect?JSON.stringify(tab.pair):selection.ids.join()+tree+selection.range)} actions={actions} selection={selection} tree={tree} epoch={tree ? epoch : historyEpoch}
         resetRange={()=>setSelection({...selection,range:!selection.range})}/>}
     </div>}
     </div>

@@ -60,6 +60,24 @@ async function hashes(query) {
   return (await getLog(root, query)).commits.map(item => item.hash);
 }
 
+test('日志按作者身份和作者时间显示，详情保留不同的提交时间', async () => {
+  const dir = fs.mkdtempSync(path.join(scratch, 'identity-'));
+  const dates = { ...env, GIT_AUTHOR_DATE: '2023-12-31T23:59:00+08:00',
+    GIT_COMMITTER_DATE: '2024-01-02T01:04:00+08:00', GIT_COMMITTER_NAME: 'Pat',
+    GIT_COMMITTER_EMAIL: 'pat@example.invalid' };
+  const run = (...args) => execFileSync('git', args, { cwd: dir, env: dates });
+  run('init', '-q', '-b', 'main');
+  run('commit', '--allow-empty', '-qm', 'First');
+  dates.GIT_AUTHOR_EMAIL = 'other@example.invalid';
+  run('commit', '--allow-empty', '-qm', 'Second');
+  const {commits} = await getLog(dir, {});
+  assert.equal(commits[0].author, commits[1].author);
+  assert.deepEqual(commits.map(row => row.email), [dates.GIT_AUTHOR_EMAIL, env.GIT_AUTHOR_EMAIL]);
+  assert.equal(commits[0].date, Date.parse(dates.GIT_AUTHOR_DATE));
+  const details = await getDetails(dir, [commits[0].hash]);
+  assert.equal(details.items[0].committed, Date.parse(dates.GIT_COMMITTER_DATE));
+});
+
 test('从当前工作树签出记录找上一分支，保留分支名和最新哈希', async () => {
   const branches = await recentBranches(root, await getRefs(root));
   assert.deepEqual(branches.map(r => [r.fullName,r.hash]), [[feature,other]]);

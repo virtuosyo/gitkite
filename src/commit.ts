@@ -45,15 +45,9 @@ async function diffEntries(root: string, env?: NodeJS.ProcessEnv, from?: string,
   return entries;
 }
 
-export async function getChanges(root: string): Promise<Changes> {
-  const [ref, history, status, staged] = await Promise.all([
-    runGit(root, ['symbolic-ref', '-q', '--short', 'HEAD'], { allow: [0, 1] }),
-    runGit(root, ['log', '-1', '--no-show-signature', '--format=%H%x00%B', 'HEAD', '--'], { allow: [0, 128] }),
-    runGit(root, ['--no-optional-locks', 'status', '--porcelain=v1', '-z', '-uall', '--ignore-submodules=dirty']),
-    diffEntries(root)
-  ]);
-  const branch = ref.toString().trim() || 'HEAD';
-  const [head, message = ''] = history.toString().split('\0');
+// Use the same path accounting for the activity badge and the full Commit view.
+export async function changedFiles(root: string): Promise<Change[]> {
+  const status = await runGit(root, ['--no-optional-locks', 'status', '--porcelain=v1', '-z', '-uall', '--ignore-submodules=dirty']);
   const byPath = new Map<string, Change>();
   const items = status.toString().split('\0');
   for (let i = 0; i < items.length - 1; i++) {
@@ -67,7 +61,18 @@ export async function getChanges(root: string): Promise<Changes> {
     if (previous && xy === '??') previous.worktree = '?';
     else byPath.set(name, { path: name, index: xy[0], worktree: xy[1], oldPath, conflict, token: '' });
   }
-  const files = [...byPath.values()];
+  return [...byPath.values()];
+}
+
+export async function getChanges(root: string): Promise<Changes> {
+  const [ref, history, files, staged] = await Promise.all([
+    runGit(root, ['symbolic-ref', '-q', '--short', 'HEAD'], { allow: [0, 1] }),
+    runGit(root, ['log', '-1', '--no-show-signature', '--format=%H%x00%B', 'HEAD', '--'], { allow: [0, 128] }),
+    changedFiles(root),
+    diffEntries(root)
+  ]);
+  const branch = ref.toString().trim() || 'HEAD';
+  const [head, message = ''] = history.toString().split('\0');
   for (let offset = 0; offset < files.length; offset += 64) {
     await Promise.all(files.slice(offset, offset + 64).map(async file => {
       const stamp = await fileStamp(path.join(root, file.path));

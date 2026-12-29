@@ -18,7 +18,7 @@ buildSync({
   entryPoints: [path.resolve(__dirname, '../src/commit.ts')],
   platform: 'node', bundle: true, format: 'cjs', outfile,
 });
-const { getChanges, getHunks, commit, preview } = require(outfile);
+const { changedFiles, getChanges, getHunks, commit, preview } = require(outfile);
 
 function repository() {
   const root = fs.mkdtempSync(path.join(scratch, 'repo-'));
@@ -33,6 +33,26 @@ function repository() {
 function request({ head, branch }, files, message = 'test commit') {
   return { head, branch, files, message, amend: false };
 }
+
+test('侧栏角标与提交列表一致，混合暂存和重命名各算一次，忽略文件不计入', async () => {
+  const { root, git, write } = repository();
+  write('tracked', 'initial');
+  write('before', 'rename');
+  write('.gitignore', '*.tmp\n');
+  git('add', '.');
+  git('commit', '-qm', 'base');
+  assert.equal((await changedFiles(root)).length, 0);
+  write('tracked', 'staged');
+  git('add', 'tracked');
+  write('tracked', 'newer');
+  git('mv', 'before', 'after');
+  fs.mkdirSync(path.join(root, 'sub'));
+  write('sub/new', 'new');
+  write('sub/ignored.tmp', 'ignored');
+  const paths = files => files.map(file => file.path).sort();
+  assert.deepEqual(paths(await changedFiles(root)), ['after', 'sub/new', 'tracked']);
+  assert.deepEqual(paths((await getChanges(root)).files), paths(await changedFiles(root)));
+});
 
 test('首次提交和仅修改提交说明都保留未选文件的暂存内容', async () => {
   const { root, git, write } = repository();

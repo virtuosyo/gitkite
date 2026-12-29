@@ -102,12 +102,12 @@ async function contains(root: string, ref: string, hash: string): Promise<boolea
 function readLog(data: Buffer): Commit[] {
   const commits: Commit[] = [];
   const parts = fields(data);
-  for (let offset = 0; offset < parts.length; offset += 6) {
-    const [hash, parents, author, timestamp, subject, decorations] = parts.slice(offset, offset + 6);
+  for (let offset = 0; offset < parts.length; offset += 7) {
+    const [hash, parents, author, email, timestamp, subject, decorations] = parts.slice(offset, offset + 7);
     const refs = decorations.split(', ')
       .map(name => name.replace(/^(HEAD -> |tag: )/, ''))
       .filter(name => name && !name.endsWith('/HEAD'));
-    commits.push({ hash, parents: parents ? parents.split(' ') : [], author, date: Number(timestamp) * 1000, subject, refs });
+    commits.push({ hash, parents: parents ? parents.split(' ') : [], author, email, date: Number(timestamp) * 1000, subject, refs });
   }
   return commits;
 }
@@ -205,7 +205,7 @@ export async function getLog(root: string, query: LogQuery, signal?: AbortSignal
   // results across pages. Count only matching commits in that case.
   const offset = search.change ? skip : 0;
   const args = [
-    ...logOptions, '--decorate=short', '--decorate-refs-exclude=refs/branchdesk/*', '--format=%H%x00%P%x00%an%x00%at%x00%s%x00%D',
+    ...logOptions, '--decorate=short', '--decorate-refs-exclude=refs/branchdesk/*', '--format=%H%x00%P%x00%an%x00%ae%x00%at%x00%s%x00%D',
     '--skip=' + (skip - offset), '--max-count=' + (offset + limit + 1),
     query.regex ? '--extended-regexp' : '--fixed-strings',
   ];

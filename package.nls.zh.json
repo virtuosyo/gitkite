@@ -1,4 +1,6 @@
 {
+  "config.logDateFormat": "在 Git 日志中显示相对时间或完整作者日期。悬停在日期上可查看精确的本地时间和时区。",
+  "config.remoteAvatars": "使用仓库路径和提交哈希从 GitHub.com 或 GitLab.com 加载账号头像。关闭后只使用本地作者图标。",
   "displayName": "GitKite · Git 工作台",
   "description": "独立更改列表、逐行提交与回滚、撤销与反做提交、智能签出、固定版本比较、交互式变基与三方合并。",
   "view.log": "Git 日志",

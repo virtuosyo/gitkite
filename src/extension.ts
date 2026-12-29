@@ -19,7 +19,9 @@ import { amendPaused, type RewriteRequest } from './rewrite'
 import { confirmRewrite, chooseBackup, previewRewrite } from './rewriteActions'
 import { listSaves, listDeleted, saveFiles } from './saves'
 import { createFromSelection, manageSaved } from './saveActions'
-import { commit, getHunks, preview } from './commit'
+import { changedFiles, commit, getHunks, preview } from './commit'
+import { getAvatars } from './avatars'
+import { openRemoteCommit } from './remotes'
 import { git, useGit } from './git'
 import { Snapshots, workFile } from './diff'
 import { branchAction, cherryPick, confirm, finishOperation, getWorkspace, noDirtyEditors, push } from './actions'
@@ -45,6 +47,13 @@ const message = (error: unknown) => error instanceof Error ? error.message : Str
 const focus = (view: string) => vscode.commands.executeCommand('branchdesk.' + view + '.focus')
 const panelTheme = () => vscode.workspace.getConfiguration('branchdesk').get<string>('darkPanelTheme') === 'palenight'
   ? 'palenight' : 'vscode'
+function logPreferences() {
+  const config = vscode.workspace.getConfiguration('branchdesk')
+  return {
+    absolute: config.get('logDateFormat') === 'absolute',
+    remoteAvatars: config.get('remoteAvatars', true) && vscode.workspace.isTrusted
+  }
+}
 function branchIcon() {
   const style = vscode.workspace.getConfiguration('branchdesk').get('branchIcon')
   return isBranchStyle(style) ? style : defaultBranchStyle
@@ -95,13 +104,13 @@ class View implements vscode.WebviewViewProvider {
     })
     webview.html = `<!doctype html><html lang="${locale}" data-branchdesk-theme="${panelTheme()}" data-branch-icon="${branchIcon()}"><head>
       <meta charset="utf-8">
-      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';">
+      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';">
       <link rel="stylesheet" href="${asset('css')}">
       </head><body><div id="root"></div><script nonce="${nonce}" src="${asset('js')}"></script></body></html>`
   }
 
   syncTheme() {
-    if (this.view?.visible) void this.view.webview.postMessage({event:'panelTheme', theme:panelTheme(), branchIcon:branchIcon()})
+    if (this.view?.visible) void this.view.webview.postMessage({event:'panelTheme', theme:panelTheme(), branchIcon:branchIcon(), log:logPreferences()})
   }
 
   refresh() {
@@ -137,10 +146,11 @@ export async function activate(context: vscode.ExtensionContext) {
   const searches = new Map<string,AbortController>()
   const logView = new View(context, 'log', handle)
   const commitView = new View(context, 'commit', handle)
+  let badgeRequest = 0
   const settings = { webviewOptions: { retainContextWhenHidden: true } }
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration(event => {
-      if (event.affectsConfiguration('branchdesk.darkPanelTheme') || event.affectsConfiguration('branchdesk.branchIcon')) {
+      if (event.affectsConfiguration('branchdesk')) {
         logView.syncTheme()
         commitView.syncTheme()
       }
@@ -177,16 +187,34 @@ export async function activate(context: vscode.ExtensionContext) {
     showVersion: (root,hash,filename,line) => snapshots.version(root,hash,filename,line)
   })
 
+  function setBadge(request: number, count: number) {
+    const view = commitView.view
+    if (!view || request !== badgeRequest || (view.badge?.value ?? 0) === count) return
+    view.badge = count ? {
+      value: count,
+      tooltip: t('{0} 个文件已更改', count === 1 ? '1 changed file' : '{0} changed files', count)
+    } : undefined
+  }
+
   function refresh() {
     clearTimeout(timer)
     timer = setTimeout(() => {
       logView.refresh()
       commitView.refresh()
+      // The visible panel supplies its own count. While hidden it sends no requests.
+      const view = commitView.view
+      if (view && !view.visible) {
+        const request = ++badgeRequest
+        const root = roots.has(current) ? current : [...roots][0]
+        if (!root) setBadge(request, 0)
+        else void changedFiles(root).then(files => setBadge(request, files.length), () => setBadge(request, 0))
+      }
       refreshBlame()
     }, 220)
   }
 
   function select(root: string) {
+    if (root !== current) setBadge(++badgeRequest, 0)
     current = root
     void context.workspaceState.update('repo', root)
     refresh()
@@ -242,6 +270,7 @@ export async function activate(context: vscode.ExtensionContext) {
     watched.delete(repository)
     repos.delete(root)
     roots.delete(root)
+    if (current === root) setBadge(++badgeRequest, 0)
     refresh()
   }
 
@@ -388,6 +417,18 @@ export async function activate(context: vscode.ExtensionContext) {
   async function handle(method: string, params: any): Promise<unknown> {
     switch (method) {
       case 'ready': return
+      case 'changes': {
+        const request = ++badgeRequest
+        try {
+          const root = repo()
+          const result = await lists.view(root, !locked.has(root))
+          setBadge(request, result.files.length)
+          return result
+        } catch (error) {
+          setBadge(request, 0)
+          throw error
+        }
+      }
       case 'showLog': return logView.open()
       case 'showCommit': return commitView.open({repo:repo(),kind:'commit'})
       case 'pickRepo': return pickRepo()
@@ -466,7 +507,8 @@ export async function activate(context: vscode.ExtensionContext) {
         : getFileHistory(root,params.path,params.ref,params.count)
       case 'filePreview': return getFilePreview(root,params.file)
       case 'version': return snapshots.version(root,params.hash,params.path)
-      case 'changes': return lists.view(root,!locked.has(root))
+      case 'openRemoteCommit': return openRemoteCommit(root, params.hash, () => repo() === root)
+      case 'avatars': return logPreferences().remoteAvatars ? getAvatars(root, params.hashes) : {}
       case 'hunks': return getHunks(root, params.file)
       case 'log': {
         // Stop only the superseded pane's search, leaving the other side of comparisons intact.
