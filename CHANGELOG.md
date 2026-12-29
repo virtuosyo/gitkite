@@ -1,5 +1,13 @@
 # GitKite changelog
 
+## [0.6.5](https://github.com/virtuosyo/gitkite/tree/v0.6.5)
+
+- Keep your selection, scroll position and loaded history when saving files or switching back to VS Code.
+- Read relative author dates in the log. Hover or use the keyboard for the exact local timestamp and time zone. Absolute dates remain available in settings.
+- See GitHub and GitLab author avatars on the graph, with local initials when an image is unavailable. Disable remote lookups with `branchdesk.remoteAvatars`.
+- Right-click any commit to open it on GitHub or GitLab in your default browser.
+- Open the Commit sidebar once to see the selected repository’s changed-file count on the GitKite Activity Bar icon.
+
 ## [0.6.3](https://github.com/virtuosyo/gitkite/tree/v0.6.3)
 
 - The Commit sidebar and Git Log now follow your VS Code color theme by default and update when you switch themes. Palenight remains available as an option for dark themes.

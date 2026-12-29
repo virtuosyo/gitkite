@@ -39,6 +39,8 @@ Git 2.38 or later is recommended and is required for the history editing tools. 
 
 ## Prepare a commit
 
+Open **Commit** once in each VS Code window to activate the GitKite Activity Bar badge. It counts changed files in the selected repository across all changelists, including untracked files. A file with both staged and unstaged changes counts once. The badge keeps updating with the sidebar closed and disappears when the working tree is clean.
+
 1. Save your files and open **Commit**. Check a whole file, or expand a modified UTF-8 text file to pick hunks and individual lines. Each replacement pairs the old line with its new version.
 2. Select **Preview** to check the exact diff. Enter a commit message, or select **Amend** to revise the last commit.
 3. In the message box, press **Ctrl+Enter** to commit or **Ctrl+Shift+Enter** to commit and push. On macOS, use **Cmd** in place of **Ctrl**.
@@ -85,6 +87,12 @@ In **Git Log**, press **Ctrl+L** or **Cmd+L** to focus search. Combine filters w
 Inline blame shows the author, date, and message for the current line. Hover over it or run **Show Commit for Current Line** to view the diff, trace the previous revision, copy the hash, or jump to the log. Use **Toggle File Blame** for the entire file. GitKite hides its inline annotation when VS Code’s built-in Git inline blame is enabled.
 
 ## Browse branches and compare revisions
+
+Saving a file or returning to VS Code keeps your place in the log, including your selection and loaded pages. Comparisons with the working tree still update.
+
+- **Dates** show when the author made the change. Hover over the date or focus the row with the keyboard for the full local timestamp and time zone. Set `branchdesk.logDateFormat` to `absolute` to always show the year, date and time.
+- **Author avatars** load for visible rows. GitKite uses the repository path and commit hash to look up the linked account on GitHub.com or GitLab.com for commits found on remote-tracking branches. It sends no author email or credentials. Images are cached in memory. Offline, private or unlinked commits can show initials instead. Turn off `branchdesk.remoteAvatars` to use only local initials and skip these requests.
+- **Open Remote Commit in Browser** opens the commit you right-click in your default browser. GitKite recognizes HTTPS and SSH remotes for GitHub and GitLab, including GitLab subgroups. Choose a remote if several match. If no remote-tracking branch contains the commit, GitKite warns you before opening the link.
 
 Drag a divider to resize the branch list, file list, or commit details. Double-click it to restore its default size. Hover over a branch or tag label in the graph to see all names on that commit, including any hidden behind a count.
 

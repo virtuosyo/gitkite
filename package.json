@@ -24,7 +24,7 @@
     "rebase",
     "worktrees"
   ],
-  "version": "0.6.3",
+  "version": "0.6.5",
   "license": "MIT",
   "engines": {
     "vscode": "^1.96.0"
@@ -339,6 +339,19 @@
     "configuration": {
       "title": "GitKite",
       "properties": {
+        "branchdesk.logDateFormat": {
+          "type": "string",
+          "enum": ["relative", "absolute"],
+          "default": "relative",
+          "scope": "window",
+          "description": "%config.logDateFormat%"
+        },
+        "branchdesk.remoteAvatars": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "%config.remoteAvatars%"
+        },
         "branchdesk.darkPanelTheme": {
           "type": "string",
           "enum": ["vscode", "palenight"],
